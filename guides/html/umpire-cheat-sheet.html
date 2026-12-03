@@ -3,326 +3,541 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Umpire Field Guide (Cheat Sheet)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Umpire Field Guide (Quad-Fold Cheat Sheet v3.0)</title>
     <style>
-        /* Screen preview styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
         body {
-            background-color: #f1f5f9;
-            padding: 2rem;
-            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #e2e8f0;
+            padding: 20px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #0f172a;
             display: flex;
             justify-content: center;
         }
-        
-        /* 11x8.5 Landscape 4-Fold Layout */
-        .page {
-            width: 11in;
-            height: 8.5in;
-            background: white;
-            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-            position: relative;
-            display: grid;
-            grid-template-columns: 5.5in 5.5in;
-            grid-template-rows: 4.25in 4.25in;
-            background-color: white;
-            overflow: hidden;
+        .toolbar {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 50;
+            display: flex;
+            gap: 8px;
         }
+        .print-btn {
+            background: #1d4ed8;
+            color: #ffffff;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(29, 78, 216, 0.28);
+        }
+        .print-btn:hover { background: #1e40af; }
 
-        /* Print-specific styling */
+        /* Staff-Tier Safe-Zone Quad-Fold Page (0.25in @page + 10.5in x 7.98in = zero Page-2 spillover) */
         @page {
             size: letter landscape;
-            margin: 0;
+            margin: 0.25in;
+        }
+        .page {
+            width: 10.5in;
+            height: 7.98in;
+            background: #ffffff;
+            box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.18);
+            display: grid;
+            grid-template-columns: 5.25in 5.25in;
+            grid-template-rows: 3.99in 3.99in;
+            overflow: hidden;
+            break-inside: avoid;
+            page-break-after: avoid;
         }
         @media print {
-            body {
-                background-color: white;
-                padding: 0;
-                display: block;
-            }
-            .page {
-                width: 11in;
-                height: 8.5in;
-                margin: 0;
-                box-shadow: none;
-            }
-            .no-print {
-                display: none !important;
-            }
-            /* Ensure fold lines print faintly */
-            .panel-1 { border-right: 1px dashed #cbd5e1 !important; border-bottom: 1px dashed #cbd5e1 !important; }
-            .panel-2 { border-bottom: 1px dashed #cbd5e1 !important; }
-            .panel-3 { border-right: 1px dashed #cbd5e1 !important; }
+            body { background: #ffffff; padding: 0; display: block; }
+            .page { box-shadow: none; margin: 0; }
+            .no-print { display: none !important; }
         }
 
-        /* Panel constraints */
         .panel {
-            padding: 0.35in;
-            box-sizing: border-box;
-            overflow: hidden;
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
             min-height: 0;
             position: relative;
         }
+        .panel-1 { padding: 0.12in 0.20in 0.16in 0.12in; border-right: 1px dashed #94a3b8; border-bottom: 1px dashed #94a3b8; }
+        .panel-2 { padding: 0.12in 0.12in 0.16in 0.20in; border-bottom: 1px dashed #94a3b8; }
+        .panel-3 { padding: 0.16in 0.20in 0.12in 0.12in; border-right: 1px dashed #94a3b8; }
+        .panel-4 { padding: 0.16in 0.12in 0.12in 0.20in; }
 
-        /* Fold Lines */
-        .panel-1 { border-right: 1px dashed #cbd5e1; border-bottom: 1px dashed #cbd5e1; }
-        .panel-2 { border-bottom: 1px dashed #cbd5e1; }
-        .panel-3 { border-right: 1px dashed #cbd5e1; }
-
-        /* Compact Table Styling */
-        .signal-table th {
-            background-color: #1e293b;
-            color: white;
-            padding: 0.25rem 0.5rem;
-            text-align: left;
-            font-size: 0.65rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+        .doc-header {
+            border-bottom: 2px solid #0f172a;
+            padding-bottom: 4px;
+            margin-bottom: 6px;
         }
-        .signal-table td {
-            padding: 0.25rem 0.5rem;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 0.7rem;
+        .doc-header h1 {
+            font-size: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+        }
+        .header-sub {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 3px;
+        }
+        .header-sub span {
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .motto-pill {
+            background: #b91c1c;
+            color: #ffffff !important;
+            font-size: 8.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .sec-title {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #0f172a;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 2px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .bullet-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: left;
+        }
+        .bullet-list li {
+            font-size: 9.6px;
+            line-height: 1.26;
+            color: #334155;
+        }
+        .bullet-list strong { color: #0f172a; }
+        .accent-blue { color: #1d4ed8 !important; font-weight: 800; }
+        .accent-red { color: #b91c1c !important; font-weight: 800; }
+
+        .reg-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            padding: 6px 8px;
+            text-align: left;
+        }
+        .reg-box h4 {
+            font-size: 9.5px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #7f1d1d;
+            margin-bottom: 4px;
+        }
+        .reg-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            font-size: 8.6px;
+            line-height: 1.22;
+        }
+        .reg-cell {
+            border-left: 2px solid #dc2626;
+            padding-left: 5px;
+        }
+
+        .map-row {
+            display: grid;
+            grid-template-columns: 116px 1fr;
+            gap: 8px;
+            align-items: center;
+            margin: 4px 0;
+        }
+        .map-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 3px;
+            display: flex;
+            justify-content: center;
+        }
+        .pos-item {
+            border-left: 2.5px solid #1d4ed8;
+            padding-left: 6px;
+            font-size: 9.2px;
+            line-height: 1.24;
+            margin-bottom: 4px;
+        }
+        .pos-item.red { border-left-color: #b91c1c; }
+        .pos-item.green { border-left-color: #16a34a; }
+        .pos-item.amber { border-left-color: #d97706; }
+
+        .check-box-wrap {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 6px 8px;
+        }
+        .check-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 3.5px;
+            text-align: left;
+        }
+        .check-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 5px;
+            font-size: 8.9px;
+            line-height: 1.22;
+            color: #334155;
+        }
+        .print-check {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 10px;
+            height: 10px;
+            min-width: 10px;
+            border: 1.5px solid #0f172a;
+            border-radius: 2px;
+            margin-top: 1.5px;
+            background: #ffffff;
+            cursor: pointer;
+            position: relative;
+        }
+        .print-check:checked { background: #1d4ed8; border-color: #1d4ed8; }
+        .print-check:checked::after {
+            content: '✓';
+            color: #ffffff;
+            font-size: 8px;
+            font-weight: 900;
+            position: absolute;
+            top: -1px;
+            left: 1px;
+        }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            font-size: 8.6px;
             line-height: 1.2;
         }
-        .signal-table tr:last-child td {
-            border-bottom: none;
+        .scen-card {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 4px;
+            padding: 4px 6px;
+        }
+        .scen-card.warn { background: #fef2f2; border-color: #fecaca; }
+
+        .signal-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #cbd5e1;
+            text-align: left;
+        }
+        .signal-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 3px 5px;
+            text-align: left;
+            font-size: 8.2px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .signal-table td {
+            padding: 2.8px 5px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 8.6px;
+            line-height: 1.18;
+            color: #334155;
+        }
+        .signal-table tr:nth-child(even) td { background: #f8fafc; }
+        .signal-table tr:last-child td { border-bottom: none; }
+
+        .footer-strip {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 4px;
+            padding: 4px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 8.2px;
         }
     </style>
 </head>
-<body class="text-slate-800">
-
-    <!-- Print Button (Hidden when printing) -->
-    <div class="fixed top-4 right-4 no-print z-50">
-        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded shadow-lg flex items-center gap-2 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-            Print Quad-Fold
-        </button>
+<body>
+    <div class="toolbar no-print">
+        <button type="button" class="print-btn" onclick="window.print()">🖨️ Print Quad-Fold (1 Page)</button>
     </div>
 
-    <!-- 11 x 8.5 Page Container -->
     <div class="page">
-        
-        <!-- PANEL 1: Top Left -->
-        <div class="panel panel-1 flex flex-col">
-            <header class="border-b-2 border-slate-900 pb-2 mb-3">
-                <h1 class="text-2xl font-black uppercase tracking-tight text-slate-900 leading-none">Umpire Field Guide</h1>
-                <div class="flex justify-between items-center mt-1">
-                    <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Tactical Cheat Sheet</h2>
-                    <div class="bg-red-700 text-white font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded">
-                        Be Brief. Loud. Assertive.
+        <!-- PANEL 1: Top Left — Plate Mechanics & Regulation VI -->
+        <div class="panel panel-1">
+            <div>
+                <header class="doc-header">
+                    <h1>Umpire Field Guide</h1>
+                    <div class="header-sub">
+                        <span id="leagueBadge">2025–2026 LLI Tactical Cheat Sheet</span>
+                        <div class="motto-pill">Brief &bull; Loud &bull; Decisive</div>
                     </div>
-                </div>
-            </header>
+                </header>
 
-            <section class="flex-grow">
-                <h3 class="flex items-center gap-1.5 text-sm font-bold uppercase text-slate-900 border-b border-slate-200 pb-1 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                    Plate Mechanics
-                </h3>
-                <ul class="space-y-2 text-xs">
-                    <li class="flex flex-col">
-                        <span class="font-bold text-blue-700">The "Slot":</span>
-                        <span class="text-slate-600 leading-snug">Position in space between catcher and batter.</span>
+                <h3 class="sec-title"><span>Plate Mechanics &amp; Safety</span><span>Behind Home</span></h3>
+                <ul class="bullet-list">
+                    <li>
+                        <span class="accent-blue">The "Slot" &amp; Chin Height:</span> Stand in the window between catcher &amp; batter (heel-toe with C's hip). Align nose on inside edge of C's helmet; <strong>chin NO lower than top of C's helmet</strong>.
                     </li>
-                    <li class="flex flex-col">
-                        <span class="font-bold text-blue-700">Locked Position:</span>
-                        <span class="text-slate-600 leading-snug">Get set low; hands behind catcher for safety.</span>
+                    <li>
+                        <span class="accent-blue">Locked Position &amp; Hand Safety:</span> Drop set as pitcher starts delivery; head is a fixed tripod. <strong>Lock hands against your OWN inner thighs/hips</strong> (<u>NEVER</u> behind the catcher!).
                     </li>
-                    <li class="flex flex-col">
-                        <span class="font-bold text-blue-700">Clearing:</span>
-                        <span class="text-slate-600 leading-snug">"Open the gate" (step out) to let catcher move.</span>
+                    <li>
+                        <span class="accent-blue">Left-Hand Mask &amp; "Open the Gate":</span> Pull mask off with <strong>LEFT hand</strong> (keeps RH free for calls!). Step back/out to clear catcher's path on bunts, pop-ups, &amp; throws.
+                    </li>
+                    <li>
+                        <span class="accent-blue">CBO &amp; Courtesy Runner (Rules 4.04 / 7.14b):</span> Continuous Batting Order (free defensive swaps; only report <strong>Pitcher</strong> changes). With <strong>2 outs</strong>, P &amp; C may use a Courtesy Runner (<strong>must be last recorded out</strong>).
                     </li>
                 </ul>
-            </section>
+            </div>
 
-            <section class="bg-orange-50 p-2.5 rounded border border-orange-200">
-                <h3 class="flex items-center gap-1.5 text-xs font-black uppercase text-orange-900 mb-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-700"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                    Critical Eligibility (Rule VI)
-                </h3>
-                <ul class="space-y-1.5 text-[9.5px] leading-tight">
-                    <li class="pl-2 border-l-2 border-orange-500">
-                        <strong class="text-slate-900">P &rarr; C:</strong> <strong class="text-red-700">41+ pitches</strong> = Cannot catch. <span class="text-slate-500">(40 mid-batter OK)</span>.
-                    </li>
-                    <li class="pl-2 border-l-2 border-orange-500">
-                        <strong class="text-slate-900">C &rarr; P:</strong> <strong class="text-red-700">4+ innings</strong> = Cannot pitch on that day.
-                    </li>
-                </ul>
-            </section>
-        </div>
-
-        <!-- PANEL 2: Top Right -->
-        <div class="panel panel-2 flex flex-col text-right">
-            <section class="flex-grow">
-                <h3 class="flex items-center justify-end gap-1.5 text-sm font-bold uppercase text-slate-900 border-b border-slate-200 pb-1 mb-1.5">
-                    Base Positioning <span class="text-[10px] text-slate-500 font-normal tracking-normal ml-1">(60ft Diamond)</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600"><polygon points="12 2 22 12 12 22 2 12 12 2"></polygon></svg>
-                </h3>
-                
-                <p class="text-[10px] mb-2 leading-tight"><strong class="text-slate-900">The Outside Theory:</strong> In Little League (where no leading off is allowed), base umpires start <strong class="uppercase text-red-600">outside</strong> the infield.</p>
-
-                <!-- Visual Field Map -->
-                <div class="bg-slate-50 rounded p-2 mb-2 border border-slate-200 relative overflow-hidden flex justify-center">
-                    <svg viewBox="0 0 100 100" class="w-[120px] h-auto">
-                        <!-- Grass -->
-                        <rect width="100" height="100" fill="#f8fafc"/>
-                        <!-- Infield Dirt -->
-                        <path d="M50 15 L85 50 L50 85 L15 50 Z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
-                        <!-- Foul lines -->
-                        <line x1="50" y1="85" x2="100" y2="35" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"/>
-                        <line x1="50" y1="85" x2="0" y2="35" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"/>
-                        <!-- Bases -->
-                        <rect x="47.5" y="12.5" width="5" height="5" transform="rotate(45 50 15)" fill="white" stroke="#64748b" stroke-width="0.5"/> <!-- 2B -->
-                        <rect x="82.5" y="47.5" width="5" height="5" transform="rotate(45 85 50)" fill="white" stroke="#64748b" stroke-width="0.5"/> <!-- 1B -->
-                        <rect x="12.5" y="47.5" width="5" height="5" transform="rotate(45 15 50)" fill="white" stroke="#64748b" stroke-width="0.5"/> <!-- 3B -->
-                        <path d="M48 83 h4 v4 l-2 2 l-2 -2 z" fill="white" stroke="#64748b" stroke-width="0.5"/> <!-- Home -->
-                        
-                        <!-- Positions -->
-                        <circle cx="92" cy="62" r="3.5" fill="#b91c1c"/> 
-                        <text x="96" y="65" font-size="8" fill="#b91c1c" font-weight="bold" font-family="sans-serif">A</text>
-                        
-                        <circle cx="72" cy="28" r="3.5" fill="#1d4ed8"/> 
-                        <text x="76" y="31" font-size="8" fill="#1d4ed8" font-weight="bold" font-family="sans-serif">B</text>
-                        
-                        <circle cx="28" cy="28" r="3.5" fill="#1d4ed8"/> 
-                        <text x="18" y="31" font-size="8" fill="#1d4ed8" font-weight="bold" font-family="sans-serif">C</text>
-
-                        <!-- The Library -->
-                        <path d="M50 35 L65 50 L50 65 L35 50 Z" fill="rgba(34, 197, 94, 0.2)" stroke="#22c55e" stroke-dasharray="1 1" stroke-width="0.5"/>
-                        <text x="50" y="52" font-size="5" fill="#166534" font-weight="bold" text-anchor="middle" font-family="sans-serif">LIBRARY</text>
-                    </svg>
-                </div>
-
-                <ul class="space-y-1.5 text-[10px] leading-tight">
-                    <li class="pl-2 border-l-2 border-red-600">
-                        <span class="font-bold text-slate-900">Pos A (No Runners):</span> Foul territory, 10-15ft behind 1st.
-                    </li>
-                    <li class="pl-2 border-l-2 border-blue-600">
-                        <span class="font-bold text-slate-900">Pos B & C (Runners On):</span> Outfield grass behind infielders.
-                        <ul class="list-disc pl-3 text-slate-600">
-                            <li><strong class="text-slate-800">B:</strong> Behind 2nd baseman.</li>
-                            <li><strong class="text-slate-800">C:</strong> Behind shortstop.</li>
-                        </ul>
-                    </li>
-                    <li class="pl-2 border-l-2 border-green-600">
-                        <span class="font-bold text-slate-900">The "Library":</span> Working area <strong class="underline">inside</strong> diamond. Move here only <em class="font-bold">after</em> ball is in play.
-                    </li>
-                </ul>
-            </section>
-        </div>
-
-        <!-- PANEL 3: Bottom Left -->
-        <div class="panel panel-3 flex flex-col justify-between">
-            <section class="bg-slate-100 p-2.5 rounded border border-slate-200 mb-3">
-                <h3 class="flex items-center gap-1.5 text-sm font-bold uppercase text-slate-900 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-700"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-                    Plate Meeting Checklist
-                </h3>
-                <ul class="space-y-1.5 text-[10px] leading-tight">
-                    <li class="flex items-start gap-1.5">
-                        <input type="checkbox" class="mt-0.5 w-3 h-3 rounded border-slate-300 text-blue-600" />
-                        <div><span class="font-bold text-slate-900">Equipment:</span> <span class="text-slate-600">Mgrs confirmed inspected. (Illegal bat = Ejection).</span></div>
-                    </li>
-                    <li class="flex items-start gap-1.5">
-                        <input type="checkbox" class="mt-0.5 w-3 h-3 rounded border-slate-300 text-blue-600" />
-                        <div><span class="font-bold text-slate-900">Clock:</span> <span class="text-slate-600">Plate watch is OFFICIAL. State start time loudly.</span></div>
-                    </li>
-                    <li class="flex items-start gap-1.5">
-                        <input type="checkbox" class="mt-0.5 w-3 h-3 rounded border-slate-300 text-blue-600" />
-                        <div><span class="font-bold text-slate-900">Roll-back:</span> <span class="text-slate-600">Confirm if score rolls back on "Drop Dead" stop.</span></div>
-                    </li>
-                    <li class="flex items-start gap-1.5">
-                        <input type="checkbox" class="mt-0.5 w-3 h-3 rounded border-slate-300 text-blue-600" />
-                        <div><span class="font-bold text-slate-900">Boundaries:</span> <span class="text-slate-600">Define "Imaginary Lines" for unfenced fields.</span></div>
-                    </li>
-                    <li class="flex items-start gap-1.5">
-                        <input type="checkbox" class="mt-0.5 w-3 h-3 rounded border-slate-300 text-blue-600" />
-                        <div><span class="font-bold text-slate-900">Dugout:</span> <span class="text-slate-600">All equipment inside. "Clarifications only—no judgment."</span></div>
-                    </li>
-                </ul>
-            </section>
-
-            <section>
-                <h3 class="flex items-center gap-1.5 text-sm font-bold uppercase text-slate-900 border-b border-slate-200 pb-1 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                    Complex Scenarios
-                </h3>
-                <div class="space-y-1.5 text-[10px] leading-tight">
-                    <div class="bg-blue-50 p-1.5 rounded border border-blue-100">
-                        <span class="font-bold text-blue-900">1st to 3rd:</span>
-                        <span class="text-slate-700">Plate ump covers 3rd on base hit with R1. Coordinate with signals.</span>
+            <section class="reg-box">
+                <h4>Regulation VI Pitcher / Catcher Crossovers (All 3 Rules!)</h4>
+                <div class="reg-grid">
+                    <div class="reg-cell">
+                        <strong>P &rarr; C:</strong><br><strong class="accent-red">41+ Pitches</strong> = Cannot catch today <em>(40 mid-batter OK)</em>.
                     </div>
-                    <div class="bg-blue-50 p-1.5 rounded border border-blue-100">
-                        <span class="font-bold text-blue-900">Timing Plays:</span>
-                        <span class="text-slate-700">Plate initiates signal; Base <strong class="underline">must echo</strong>.</span>
+                    <div class="reg-cell">
+                        <strong>C &rarr; P:</strong><br>Caught <strong class="accent-red">4+ Innings</strong> <em>(1 pitch in 4th!)</em> = Cannot pitch today.
                     </div>
-                    <div class="bg-red-50 p-1.5 rounded border border-red-100">
-                        <span class="font-bold text-red-900">Rundowns:</span>
-                        <span class="text-slate-700">Split the field. Eye contact! Shout <strong class="italic text-red-700">"Partner, I’ve got this—Out!"</strong></span>
+                    <div class="reg-cell">
+                        <strong>C &rarr; P &rarr; C:</strong><br>Caught &le;3 inn + <strong class="accent-red">21+ Pitches</strong> <em>(15–16: 31+)</em> = No return to C!
                     </div>
                 </div>
             </section>
         </div>
 
-        <!-- PANEL 4: Bottom Right -->
-        <div class="panel panel-4 flex flex-col text-right">
-            <h3 class="flex items-center justify-end gap-1.5 text-sm font-bold uppercase text-slate-900 border-b border-slate-200 pb-1 mb-2">
-                Verbal & Physical Signals
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
-            </h3>
-            
-            <table class="w-full signal-table border border-slate-200 rounded overflow-hidden shadow-sm mt-1">
-                <thead>
-                    <tr>
-                        <th class="w-1/4">Situation</th>
-                        <th class="w-1/4">Verbal</th>
-                        <th class="w-1/2">Physical Action</th>
-                    </tr>
-                </thead>
-                <tbody class="bg-white text-slate-700">
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-slate-900">Strike</td>
-                        <td class="font-bold text-red-600">"Strike!"</td>
-                        <td>Right hand forward (pound wall).</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-slate-900">Ball</td>
-                        <td class="font-bold text-blue-600">"Ball!"</td>
-                        <td>None. Use LH fingers for count.</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-slate-900">Full Count</td>
-                        <td class="font-bold text-slate-800">"Full Count!"</td>
-                        <td>3 fingers LH / 2 fingers RH (<strong class="text-red-600 underline">No fist bumps</strong>).</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-slate-900">Outs</td>
-                        <td class="font-bold text-red-600">"Out!"</td>
-                        <td>Fist pump or point.</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-slate-900">Safe</td>
-                        <td class="font-bold text-green-600">"Safe!"</td>
-                        <td>Arms spread wide.</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-slate-900">No Tag</td>
-                        <td class="font-bold text-slate-800">"No tag!"</td>
-                        <td>Safe motion.</td>
-                    </tr>
-                </tbody>
-            </table>
+        <!-- PANEL 2: Top Right — 60ft Outside Theory, SVG Map & 90ft Callout -->
+        <div class="panel panel-2">
+            <div>
+                <h3 class="sec-title"><span>Base Positioning: 60ft Outside Theory</span><span>+ 50/70 &amp; 90ft</span></h3>
+                <p style="font-size: 9px; line-height: 1.22; color: #334155; margin-bottom: 4px;">
+                    <strong>Why Start Outside on 60ft:</strong> Under <strong>Rule 7.13</strong> (no leads until ball reaches batter), starting outside stays clear of throwing lanes &amp; 42ft line drives. <strong>Angle beats distance (90°)!</strong>
+                </p>
 
-            <!-- Footer versioning -->
-            <div class="absolute bottom-2 right-2 text-[9px] text-slate-400 font-mono no-print">
-                v1.4 | 4-Fold Layout
+                <div class="map-row">
+                    <div class="map-card">
+                        <svg viewBox="0 0 100 100" width="108" height="108" role="img" aria-label="60ft Base Positioning Diagram">
+                            <rect width="100" height="100" fill="#f8fafc"/>
+                            <path d="M50 15 L85 50 L50 85 L15 50 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+                            <line x1="50" y1="85" x2="100" y2="35" stroke="#64748b" stroke-width="0.9" stroke-dasharray="2 2"/>
+                            <line x1="50" y1="85" x2="0" y2="35" stroke="#64748b" stroke-width="0.9" stroke-dasharray="2 2"/>
+                            <circle cx="50" cy="50" r="3.2" fill="#cbd5e1" stroke="#64748b" stroke-width="0.5"/>
+                            <!-- Working Area: Inside between Mound(50,50) & 2B(50,15) -->
+                            <ellipse cx="50" cy="34" rx="12" ry="7" fill="rgba(34,197,94,0.24)" stroke="#16a34a" stroke-dasharray="1.5 1" stroke-width="0.7"/>
+                            <text x="50" y="35.5" font-size="4.2" fill="#14532d" font-weight="800" text-anchor="middle">WORKING</text>
+                            <!-- The Library: Foul reading zones along 3B & 1B lines -->
+                            <polygon points="24,63 34,73 30,77 20,67" fill="rgba(245,158,11,0.28)" stroke="#d97706" stroke-width="0.6"/>
+                            <text x="24" y="74" font-size="3.9" fill="#92400e" font-weight="800" text-anchor="middle">LIB</text>
+                            <polygon points="76,63 66,73 70,77 80,67" fill="rgba(245,158,11,0.28)" stroke="#d97706" stroke-width="0.6"/>
+                            <text x="76" y="74" font-size="3.9" fill="#92400e" font-weight="800" text-anchor="middle">LIB</text>
+                            <!-- Bases -->
+                            <rect x="47.5" y="12.5" width="5" height="5" transform="rotate(45 50 15)" fill="#fff" stroke="#475569" stroke-width="0.6"/>
+                            <rect x="82.5" y="47.5" width="5" height="5" transform="rotate(45 85 50)" fill="#fff" stroke="#475569" stroke-width="0.6"/>
+                            <rect x="12.5" y="47.5" width="5" height="5" transform="rotate(45 15 50)" fill="#fff" stroke="#475569" stroke-width="0.6"/>
+                            <path d="M48 83 h4 v4 l-2 2 l-2 -2 z" fill="#fff" stroke="#475569" stroke-width="0.6"/>
+                            <!-- Pos A BEHIND 1B (cy=45 < 50), Pos B & C on OF Grass -->
+                            <circle cx="92" cy="45" r="3.2" fill="#b91c1c"/><text x="95.5" y="47.5" font-size="6.8" fill="#b91c1c" font-weight="800">A</text>
+                            <circle cx="67" cy="24" r="3.2" fill="#1d4ed8"/><text x="71" y="26" font-size="6.8" fill="#1d4ed8" font-weight="800">B</text>
+                            <circle cx="33" cy="24" r="3.2" fill="#1d4ed8"/><text x="23" y="26" font-size="6.8" fill="#1d4ed8" font-weight="800">C</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="pos-item red">
+                            <strong>Pos A (Bases Empty):</strong> Foul territory, 10–12ft <u>behind</u> 1B near foul line. Fair/foul from front of 1B to pole.
+                        </div>
+                        <div class="pos-item">
+                            <strong>Pos B (R1 Only) / Pos C (Any R2 or R3):</strong> Outside on outfield grass edge behind 2B (<strong>B</strong>) or SS (<strong>C</strong>). PU owns both foul lines &amp; all OF catches!
+                        </div>
+                        <div class="pos-item green">
+                            <strong>Working Area (BU):</strong> Inside between mound &amp; 2B. Enter <em>only</em> on clean outfield hits (chest-to-ball).
+                        </div>
+                        <div class="pos-item amber" style="margin-bottom:0;">
+                            <strong>The "Library" (PU):</strong> Foul reading zones up 3B/1B lines to read R1 before covering 3B.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:5px; padding:5px 7px; font-size:8.6px; line-height:1.22;">
+                <strong>50/70 &amp; Juniors/Seniors (90ft — Ages 13–16):</strong> Primary leads &amp; balks are legal! With runners on, BU starts <strong>INSIDE</strong> behind the mound (<strong>Inside B</strong> = 1B side w/ R1; <strong>Inside C</strong> = 3B side w/ R2/R3). Head-first advancing slides are <strong>legal in 50/70+</strong> (illegal advancing in 12U; dive-backs legal at all ages, Rule 7.08a4).
             </div>
         </div>
 
+        <!-- PANEL 3: Bottom Left — Plate Meeting Checklist & Complex Scenarios -->
+        <div class="panel panel-3">
+            <div class="check-box-wrap">
+                <h3 class="sec-title" style="margin-bottom:4px;"><span>T-5 Min Plate Meeting Checklist</span><span>Command Script</span></h3>
+                <ul class="check-list">
+                    <li>
+                        <input type="checkbox" class="print-check">
+                        <div><strong>Adult Game Coordinator (Rule 9.03d):</strong> Mandatory at meeting &amp; on site if crew is 100% youth (&lt;18)—<u>cannot play without one</u>!</div>
+                    </li>
+                    <li>
+                        <input type="checkbox" class="print-check">
+                        <div><strong>Equipment (1.10 / 1.17 / 6.06d):</strong> USABat stamp, <strong>dangling throat guards</strong> &amp; cups on catchers, <strong>NO on-deck bats (1.08)</strong>. <em>Illegal bat = Remove bat; Out/Play option + lose 1 adult base coach (2nd = Mgr Eject).</em></div>
+                    </li>
+                    <li>
+                        <input type="checkbox" class="print-check">
+                        <div><strong>Clock &amp; Drop-Dead (4.11d):</strong> Plate watch is OFFICIAL (<span id="timeLimitSpan">1 hr 45 min</span>). Drop-dead reverts to last full inning <u>unless</u> Home tied/led in bottom half.</div>
+                    </li>
+                    <li>
+                        <input type="checkbox" class="print-check">
+                        <div><strong>Ground Rules (Rule 7.05):</strong> Walk fence openings. <strong>Wild pitch out of play = 1 base</strong> (7.05h); <strong>fielder throw / fair bounce out = 2 bases</strong> (7.05f/g)!</div>
+                    </li>
+                    <li>
+                        <input type="checkbox" class="print-check">
+                        <div><strong>Chirping (Rule 4.06):</strong> Zero tolerance for "SWING!" or noise timed to delivery &rarr; call <strong>"TIME! No pitch!"</strong>, issue <strong class="accent-red">1 Team Warning &rarr; Eject</strong>.</div>
+                    </li>
+                    <li>
+                        <input type="checkbox" class="print-check">
+                        <div><strong>Conduct &amp; Fans (9.01f / 9.02):</strong> Head Coach only after requesting Time (no judgment arguments). Unruly fan? Call Time, put teams in dugouts until MOD/GC resolves!</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="sec-title" style="margin-top:4px; margin-bottom:4px;"><span>Crew Rotations &amp; High-Alert Rules</span><span>Eye Contact</span></h3>
+                <div class="scenario-grid">
+                    <div class="scen-card">
+                        <strong>1st-to-3rd (R1):</strong> Signal pre-pitch. On OF hit, PU reads from Library &amp; yells <em>"I've got 3rd!"</em> if R1 commits (retreat Home if R1 breaks for plate!).
+                    </div>
+                    <div class="scen-card">
+                        <strong>Timing Play (4.09a):</strong> 2 outs, non-force scorer. PU taps left wrist; BU <u>echoes</u>. Does R3 score before non-force 3rd out?
+                    </div>
+                    <div class="scen-card warn">
+                        <strong>Rundowns:</strong> 8–10ft outside lane. Eye contact + chest tap <em>before</em> tag; yell <strong>"OUT!"</strong> or <strong>"Safe—no tag!"</strong> <em>after</em> tag.
+                    </div>
+                    <div class="scen-card warn">
+                        <strong>Rule 7.13 (60ft Early Lead):</strong> <u>Delayed Dead Ball!</u> Drop flag/fist, let play finish: Infield hit = no run; OF hit = max value of hit.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 4: Bottom Right — Standardized Signals Table -->
+        <div class="panel panel-4">
+            <div>
+                <h3 class="sec-title"><span>Official Verbal &amp; Physical Signals</span><span>Left-Aligned Reference</span></h3>
+                <table class="signal-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 24%;">Call / State</th>
+                            <th style="width: 28%;">Verbal Mechanic</th>
+                            <th style="width: 48%;">Physical Action &amp; Clinic Standard</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Called Strike</strong></td>
+                            <td><strong class="accent-red">"STRIKE!"</strong></td>
+                            <td>Rise &amp; crisp right-hand hammer ("pound wall").</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Swinging Strike</strong></td>
+                            <td><strong>SILENT</strong> <em>(No verbal)</em></td>
+                            <td>Physical strike hammer only (everyone saw swing).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ball</strong></td>
+                            <td><strong class="accent-blue">"BALL!"</strong></td>
+                            <td><strong>No hand signal.</strong> Stay steady in slot.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3–2 ("Full")</strong></td>
+                            <td><strong>"Three balls, two strikes!"</strong></td>
+                            <td>3 fingers LH / 2 fingers RH. <strong class="accent-red">NEVER yell "Full!" or bump fists!</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fair Ball</strong></td>
+                            <td><strong>100% SILENT!</strong></td>
+                            <td>Point firmly fair. <strong class="accent-red">NEVER yell "Fair!"</strong> (sounds like Foul).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Foul / Time</strong></td>
+                            <td><strong>"FOUL!" / "TIME!"</strong></td>
+                            <td>Both arms straight overhead (Dead Ball) + point foul.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Put in Play</strong></td>
+                            <td><strong>"PLAY!"</strong></td>
+                            <td>Point at pitcher (Rule 5.11 — required after every dead ball).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Safe / No Tag</strong></td>
+                            <td><strong style="color:#15803d;">"SAFE!" / "No tag!"</strong></td>
+                            <td>Sweep both arms wide horizontally, palms down.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Out</strong></td>
+                            <td><strong class="accent-red">"OUT!"</strong></td>
+                            <td>Pause-read-react, then sharp 90° right fist pump.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Infield Fly</strong></td>
+                            <td><strong>"INFIELD FLY! IF FAIR, OUT!"</strong></td>
+                            <td>Right arm overhead at apex (&lt;2 out, R1+R2/Loaded; ball LIVE).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="footer-strip">
+                <span><strong>Obstruction (7.06):</strong> Type A (play on runner) = Dead Ball +1 base | Type B = Delayed Dead Ball</span>
+                <span style="opacity:0.75; font-family:monospace;">v3.0 | Offline 4-Fold</span>
+            </div>
+        </div>
     </div>
 
+    <script>
+        try {
+            const raw = localStorage.getItem('uic_config_v2');
+            if (raw) {
+                const cfg = JSON.parse(raw);
+                if (cfg.league_name) {
+                    document.getElementById('leagueBadge').textContent = cfg.league_name + ' • Official Field Guide';
+                }
+                if (cfg.time_limit) {
+                    document.getElementById('timeLimitSpan').textContent = cfg.time_limit;
+                }
+            }
+        } catch (_) {}
+    </script>
 </body>
 </html>

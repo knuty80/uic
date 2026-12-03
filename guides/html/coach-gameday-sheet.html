@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach's Game-Day &amp; 6-Inning Fair-Rotation Sheet (v1.0)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        body {
+            background-color: #e2e8f0;
+            padding: 20px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #0f172a;
+            display: flex;
+            justify-content: center;
+        }
+        .toolbar {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 50;
+        }
+        .print-btn {
+            background: #1e40af;
+            color: #ffffff;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(30, 64, 175, 0.28);
+        }
+        .print-btn:hover { background: #1e3a8a; }
+
+        @page {
+            size: letter landscape;
+            margin: 0.25in;
+        }
+        .page {
+            width: 10.5in;
+            height: 7.98in;
+            background: #ffffff;
+            box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.18);
+            display: grid;
+            grid-template-columns: 5.25in 5.25in;
+            grid-template-rows: 3.99in 3.99in;
+            overflow: hidden;
+            break-inside: avoid;
+            page-break-after: avoid;
+        }
+        @media print {
+            body { background: #ffffff; padding: 0; display: block; }
+            .page { box-shadow: none; margin: 0; }
+            .no-print { display: none !important; }
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            min-height: 0;
+            position: relative;
+            text-align: left;
+        }
+        .panel-1 { padding: 0.12in 0.20in 0.16in 0.12in; border-right: 1px dashed #94a3b8; border-bottom: 1px dashed #94a3b8; }
+        .panel-2 { padding: 0.12in 0.12in 0.16in 0.20in; border-bottom: 1px dashed #94a3b8; }
+        .panel-3 { padding: 0.16in 0.20in 0.12in 0.12in; border-right: 1px dashed #94a3b8; }
+        .panel-4 { padding: 0.16in 0.12in 0.12in 0.20in; }
+
+        .doc-header {
+            border-bottom: 2px solid #1e3a8a;
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+        }
+        .doc-header h1 {
+            font-size: 17.5px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+        }
+        .header-sub {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 3px;
+        }
+        .header-sub span {
+            font-size: 9.2px;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+        .motto-pill {
+            background: #1e40af;
+            color: #ffffff !important;
+            font-size: 8.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .sec-title {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #0f172a;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 2px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .timeline-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .timeline-list li {
+            font-size: 9.2px;
+            line-height: 1.23;
+            color: #334155;
+            border-left: 2.5px solid #1e40af;
+            padding-left: 6px;
+        }
+        .safety-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 5px;
+            padding: 5px 7px;
+            font-size: 8.6px;
+            line-height: 1.22;
+            color: #7f1d1d;
+        }
+
+        .guard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+        .guard-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            padding: 5px 7px;
+            font-size: 8.8px;
+            line-height: 1.22;
+        }
+        .guard-card > strong:first-child { color: #0f172a; display: block; margin-bottom: 1px; }
+
+        .signal-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #94a3b8;
+            text-align: left;
+        }
+        .signal-table th {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 2.8px 4px;
+            text-align: left;
+            font-size: 7.8px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .signal-table td {
+            padding: 3.1px 4px;
+            border-bottom: 1px solid #cbd5e1;
+            border-right: 1px solid #cbd5e1;
+            text-align: left;
+            font-size: 8.4px;
+            height: 18.5px;
+        }
+        .signal-table tr:nth-child(even) td { background: #f8fafc; }
+
+        .meta-line {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr 0.9fr;
+            gap: 6px;
+            font-size: 8.8px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .meta-field {
+            border-bottom: 1px solid #475569;
+            padding-bottom: 2px;
+            color: #334155;
+        }
+        .check-inline {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 8.5px;
+        }
+        .print-check {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 10px;
+            height: 10px;
+            border: 1.5px solid #0f172a;
+            border-radius: 2px;
+            background: #ffffff;
+        }
+
+        .footer-strip {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 4px;
+            padding: 4px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 8.2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar no-print">
+        <button type="button" class="print-btn" onclick="window.print()">🖨️ Print Game-Day Sheet (1 Page)</button>
+    </div>
+
+    <div class="page">
+        <!-- PANEL 1: Top Left — 25-Min Grass Pre-Game Clock & Bullpen Budget -->
+        <div class="panel panel-1">
+            <div>
+                <header class="doc-header">
+                    <h1>Coach's Game-Day Card</h1>
+                    <div class="header-sub">
+                        <span id="leagueBadge">Dugout Clipboard &amp; Fair-Rotation Planner</span>
+                        <div class="motto-pill">Max Reps &bull; Arm First</div>
+                    </div>
+                </header>
+
+                <h3 class="sec-title"><span>25-Min Grass-Only Pre-Game Clock</span><span>Zero Infield Needed</span></h3>
+                <ul class="timeline-list">
+                    <li>
+                        <strong>T-30 to T-22 (8m — Dynamic Stretch):</strong> Foul-pole jog, High Knees, Butt Kicks, Carioca, Lunges w/ twist, Arm Circles.
+                    </li>
+                    <li>
+                        <strong>T-22 to T-14 (8m — Partner Throw + Capped Bullpen):</strong> Parallel chest-high throws (30&rarr;45&rarr;60ft; <em>"Show your #!"</em>). <strong>Starter Bullpen Capped at 15–18 Pitches TOTAL</strong> (5 @ 50%, 5 @ 75%, 5–8 @ 100%—save bullets for the mound!).
+                    </li>
+                    <li>
+                        <strong>T-14 to T-06 (8m — Micro-Reps):</strong> Half-squad heavy-ball/wiffle front toss (15ft safe perimeter); half-squad rapid short-hop hand flips.
+                    </li>
+                    <li>
+                        <strong>T-05 (Plate Meeting &amp; Bench Setup):</strong> Head Coach takes 3 lineup copies to plate. Bench Coach posts Panel 3 Rotation on fence &amp; seats kids down bench in <strong>#1&ndash;#12 batting order</strong>!
+                    </li>
+                </ul>
+            </div>
+
+            <div class="safety-box">
+                <strong>MANDATORY SAFETY GATES (2025–2026 LLI):</strong>
+                (1) <strong>NO On-Deck Bats</strong> in/outside dugout in 12U (Rule 1.08 Note 1) |
+                (2) <strong>Dangling Throat Guard + Cup</strong> on EVERY catcher mask incl. hockey-style (Rule 1.17) |
+                (3) <strong>Coach Pitcher Warmups:</strong> Legal in <em>Regular Season</em> (Rule 3.09); <u>BANNED</u> in <em>All-Stars</em> (Tourney Rule 3f; player must wear mask + throat guard!).
+            </div>
+        </div>
+
+        <!-- PANEL 2: Top Right — Fair-Rotation Guardrails & Tactical Pull Alerts -->
+        <div class="panel panel-2">
+            <div>
+                <h3 class="sec-title"><span>6-Inning Fair-Rotation &amp; Arm Guardrails</span><span>Reg IV(i) &amp; Reg VI</span></h3>
+                <div class="guard-grid">
+                    <div class="guard-card">
+                        <strong>1. Zero Back-to-Back Bench</strong>
+                        Nobody sits 2 innings in a row; nobody sits a 2nd inning until every healthy teammate has sat once (min 6 def. outs!).
+                    </div>
+                    <div class="guard-card">
+                        <strong>2. Infield-by-Inning-4 Rule</strong>
+                        Every player logs &ge;1 infield inning within Innings 1–4 <em>(1B &amp; P require passing Catch-Reflex safety check)</em>.
+                    </div>
+                    <div class="guard-card">
+                        <strong>3. 2-Inning Outfield Cap</strong>
+                        No Right-Field Prison! Cap consecutive LF/CF/RF stints at 2 innings; roll CBO #1 leadoff spot down 3–4 slots each game.
+                    </div>
+                    <div class="guard-card">
+                        <strong>4. 2-Out Catcher Speed-Up</strong>
+                        With 2 outs and your Catcher on base, insert Courtesy Runner (<strong>last out, Rule 7.14b</strong>) so C gears up immediately!
+                    </div>
+                </div>
+
+                <h3 class="sec-title" style="margin-bottom:3px;"><span>Tactical Pitcher / Catcher Pull Alerts</span><span>Plan 1 Inning Ahead</span></h3>
+                <table class="signal-table">
+                    <thead>
+                        <tr>
+                            <th>Goal Later Today</th>
+                            <th>Hard Pull Trigger</th>
+                            <th>LLI Regulation VI Trap Avoided</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Pitcher needs to Catch</strong></td>
+                            <td>Pull at <strong style="color:#b91c1c;">&le;40 Pitches</strong></td>
+                            <td>41+ pitches = locked out of C (40 mid-AB OK)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Catcher needs to Pitch</strong></td>
+                            <td>Swap C after <strong style="color:#b91c1c;">3.0 Inn.</strong></td>
+                            <td>1 pitch received in 4th inn. = locked out of P</td>
+                        </tr>
+                        <tr>
+                            <td><strong>C (&le;3 inn) &rarr; P &rarr; back to C</strong></td>
+                            <td>Pull at <strong style="color:#b91c1c;">&le;20p</strong> <em>(30p 15–16u)</em></td>
+                            <td>21+p (31+p 15–16u) = cannot return to Catcher!</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pitcher Eligible Tomorrow</strong></td>
+                            <td>Pull at <strong style="color:#047857;">&le;20p</strong> <em>(30p 15–16u)</em></td>
+                            <td>0 days rest (Note: Max 2 consecutive days!)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PANEL 3: Bottom Left — Write-In 12-Player CBO Lineup & 6-Inning Grid -->
+        <div class="panel panel-3">
+            <div>
+                <div class="meta-line">
+                    <div class="meta-field">Opponent:</div>
+                    <div class="meta-field">Date / Field:</div>
+                    <div class="meta-field">Home / Away</div>
+                </div>
+
+                <table class="signal-table">
+                    <thead>
+                        <tr>
+                            <th style="width:6%;">#</th>
+                            <th style="width:32%;">Player Name (Age)</th>
+                            <th style="width:9%;">Jersey</th>
+                            <th style="width:8.8%;">1</th>
+                            <th style="width:8.8%;">2</th>
+                            <th style="width:8.8%;">3</th>
+                            <th style="width:8.8%;">4</th>
+                            <th style="width:8.8%;">5</th>
+                            <th style="width:9%;">6</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>1</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td><strong>2</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td><strong>3</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td><strong>4</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td><strong>5</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td><strong>6</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td><strong>7</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td><strong>8</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td><strong>9</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td><strong>10</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td><strong>11</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td><strong>12</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="font-size:8px; color:#475569; display:flex; justify-content:space-between;">
+                <span><strong>Check Each Col:</strong> P, C, 1B, 2B, 3B, SS, LF, CF, RF + Bench (X)</span>
+                <span><strong>6 Outs Verified:</strong> &square; All Players</span>
+            </div>
+        </div>
+
+        <!-- PANEL 4: Bottom Right — Write-In Pitching, Threshold Revert & Catcher Log -->
+        <div class="panel panel-4">
+            <div>
+                <h3 class="sec-title"><span>Live Pitching, Threshold Revert &amp; Catcher Log</span><span>Sync w/ Official Book</span></h3>
+                <table class="signal-table" style="margin-bottom:6px;">
+                    <thead>
+                        <tr>
+                            <th style="width:26%;">Pitcher (# / Age)</th>
+                            <th style="width:12%;">Max</th>
+                            <th style="width:24%;">Inn. Pitch Tallies</th>
+                            <th style="width:20%;">1st Pitch Last AB</th>
+                            <th style="width:18%;">Total / Rest</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1.</td><td></td><td></td><td>#</td><td></td></tr>
+                        <tr><td>2.</td><td></td><td></td><td>#</td><td></td></tr>
+                        <tr><td>3.</td><td></td><td></td><td>#</td><td></td></tr>
+                        <tr><td>4.</td><td></td><td></td><td>#</td><td></td></tr>
+                        <tr><td>5.</td><td></td><td></td><td>#</td><td></td></tr>
+                    </tbody>
+                </table>
+
+                <h3 class="sec-title" style="margin-bottom:4px;"><span>Catcher Innings Tracker (1 Pitch = 1 Inn!)</span><span>Reg VI(a)</span></h3>
+                <table class="signal-table" style="margin-bottom:6px;">
+                    <thead>
+                        <tr>
+                            <th style="width:32%;">Catcher Name (#)</th>
+                            <th>Inn 1</th><th>Inn 2</th><th>Inn 3</th><th style="background:#7f1d1d;">Inn 4 (No P!)</th><th>Inn 5</th><th>Inn 6</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1.</td><td>&square;</td><td>&square;</td><td>&square;</td><td>&square;</td><td>&square;</td><td>&square;</td></tr>
+                        <tr><td>2.</td><td>&square;</td><td>&square;</td><td>&square;</td><td>&square;</td><td>&square;</td><td>&square;</td></tr>
+                        <tr><td>3.</td><td>&square;</td><td>&square;</td><td>&square;</td><td>&square;</td><td>&square;</td><td>&square;</td></tr>
+                    </tbody>
+                </table>
+
+                <div style="display:flex; justify-content:space-between; gap:6px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; padding:4px 7px;">
+                    <label class="check-inline"><input type="checkbox" class="print-check"> First-Aid &amp; Inhalers in Dugout</label>
+                    <label class="check-inline"><input type="checkbox" class="print-check"> AED Located</label>
+                    <label class="check-inline"><input type="checkbox" class="print-check"> 10-Sec Flush Reminder</label>
+                </div>
+            </div>
+
+            <div class="footer-strip">
+                <span id="customFooterText"><strong>Post-Game Huddle:</strong> 3 minutes in CF — celebrate effort &amp; 2 micro-wins!</span>
+                <span style="opacity:0.75; font-family:monospace;">v1.0 | Offline 4-Fold</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        try {
+            const raw = localStorage.getItem('uic_config_v2');
+            if (raw) {
+                const cfg = JSON.parse(raw);
+                if (cfg.league_name) {
+                    document.getElementById('leagueBadge').textContent = cfg.league_name + ' • Dugout Game Card';
+                    document.getElementById('customFooterText').textContent = cfg.league_name + ' — Maximum Reps, Maximum Fun.';
+                }
+            }
+        } catch (_) {}
+    </script>
+</body>
+</html>

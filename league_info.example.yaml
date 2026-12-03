@@ -1,0 +1,38 @@
+# The Backstop — Sanitized League Configuration Template
+# Copy to league_info.yaml (gitignored) or import directly via the ⚙️ League Profile modal in index.html.
+
+# Mode Switches
+assignment_tool: "RefTown"        # Options: RefTown | ArbiterSports | Assignr | Horizon Web Ref | Google Sheets | Generic Portal
+volunteer_mode: "OFF"             # Options: OFF (Paid Umpire Program) | ON (100% Volunteer Umpire Program)
+
+# League Identity
+league_name: "Your Community Little League"
+league_abbreviation: "YCLL"
+local_park_example: "Main Community Sports Complex"
+
+# Scheduling Platform & Forms
+league_id: "YCLL--100"
+registration_link: "https://example.org/umpire-registration"
+feedback_form_url: "https://example.org/umpire-coach-feedback"
+
+# Pay Rates & Volunteer Perks
+rate_plate: "$55.00"
+rate_base: "$40.00"
+rate_solo: "$70.00"
+payroll_cadence: "Monthly via League Treasurer"
+volunteer_perk: "Concession Meal Voucher + Certified Service Hours"
+
+# Fields, Weather & Logistics
+agency_name: "Local Parks & Recreation"
+field_status_link: "https://example.org/field-status"
+field_hotline: "555-0100"
+status_deadline: "3:00 PM Weekdays / 7:30 AM Weekends"
+gear_shed_notes: "Field Shed Lockboxes — Contact League UIC for Combination"
+time_limit: "1 hr 45 min"
+youth_curfew_time: "9:00 PM School Nights"
+
+# Governance & District Support
+accountability_emails: "president@example.org, playeragent@example.org, safety@example.org, uic@example.org"
+district_number: "1"
+district_uic_name: "District Umpire-in-Chief"
+district_uic_email: "district.uic@example.org"

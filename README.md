@@ -1,31 +1,42 @@
-# LL Community Studio: The Accountability Hub
-*Modern. Interactive. Accountability-First.*
+# The Backstop: Community Baseball & Officiating Command Center
+*Four Pillars. 100% Offline-Ready. 2025–2026 Little League Aligned.*
 
-This repository is the **Single Source of Truth** for a healthy Little League community. It has been redesigned to strip away complexity and focus on the three core pillars that keep volunteer organizations running smoothly.
-
-## 🛡️ The Three Pillars
-1.  **Umpire Coordinator (UIC)**: Operational clarity, scheduling, and technical standards for the head of the program.
-2.  **Youth Coaches (Managers)**: Mechanics, philosophy, and practical management for on-field excellence.
-3.  **Parent Empowerment**: A dedicated section to arm parents with rule knowledge and behavioral standards, enabling them to hold the league and coaches accountable.
-
-## 🚀 Quick Start (Browser-Based)
-The Studio runs entirely in your web browser. No Python or command line required.
-
-1.  **Open the Studio**: Open `index.html` in Chrome or Edge.
-2.  **Navigate via Dashboard**: Use the main cards to jump into your role (UIC, Coach, or Parent).
-3.  **Search & Discover**: Use the sidebar to find specific rules or guides instantly.
-4.  **Export & Print**:
-    - **PDF**: Generate high-fidelity PDFs for your dugout or field binder.
-    - **Google Docs**: Copy content directly for distribution in cloud documents.
-
-## 🔒 Privacy & PII Protection
-- **Client-Side Only**: Your league data (pay rates, contact info) never touches a server. All rendering happens locally in your browser via `localStorage`.
-- **Git Protection**: Sensitive configuration files are automatically ignored to prevent accidental leaks of private information.
-
-## 🛠️ Maintenance & Content Updates
-To update the content, rules, or guides:
-1.  Edit **[coaching_data.js](coaching_data.js)**. This file contains the structured JSON object that fuels the dashboard.
-2.  Updates are instant—just refresh `index.html` to see your changes.
+**The Backstop** is a zero-server, privacy-first operational playbook and field toolkit built for volunteer Little League communities (**12U 60ft Primary + 50/70 Intermediate & 90ft Juniors/Seniors**).
 
 ---
-*Dedicated to Volunteer Excellence. Because the kids deserve the best of us.*
+
+## 🛡️ The Four Core Pillars (81 Modules)
+
+1. **UIC Command & Operations (`UIC-01`–`UIC-14`)**: Multi-platform scheduling (`RefTown`, `ArbiterSports`, `Assignr`, `Horizon Web Ref`, `Google Sheets`), `LLI Reg I(c)(8)-(9)` SafeSport/JDP & W-9 onboarding, `Rule 9.03(d)` Youth Umpire protection, weekly GameChanger pitch-count audits, and `Rule 4.19` protest playbooks.
+2. **Umpire Clinic & Field Mechanics (`UMP-01`–`UMP-08`)**: 60ft *Outside Theory* vs. 90ft *Inside Mechanics*, *Working Area* vs. *The Library*, Plate Slot & hand safety, official verbal/physical signals, the 5-minute Plate Meeting script, Solo survival, and the Big 6 Little League rules.
+3. **Coach's Playbook & Drill Lab (`B1-*`, `B2-*`, `DRILL-L1`–`L4`)**: Volunteer staffing, the 24-Hour Rule & Parent Shield, 25-minute grass-only pre-game countdowns, 15-pitch bullpen budgets, 6-inning fair-rotation matrices, 90/120-minute practice plans, Tee-Ball-to-Seniors skill progressions, and 23 biomechanical drills.
+4. **Parent Empowerment & LLI Safety Hub (`PAR-01`–`PAR-08`, `SAFE-01`–`SAFE-04`)**: The Three-Tier Youth Baseball Ecosystem, `LLI Reg I(b)` Charter Independence, the 4-Officer **Accountability Circle**, `Regulation VI` arm-safety rules, and ASAP Lightning (30-min reset), Heat/AQI, Concussion, and Equipment compliance.
+
+---
+
+## 🚀 Zero-Setup Quick Start (Works Offline in Any Dugout)
+
+No build step, Python server, or internet connection required:
+
+1. **Launch**: Open [`index.html`](index.html) directly in Chrome, Edge, Safari, or Firefox (or host via GitHub Pages).
+2. **Search & Deep-Link**: Press **`/`** to filter all 81 modules instantly, and share direct `#KEY` URLs (e.g., `index.html#UMP-03` or `index.html#B1-S11`) in GameChanger chat.
+3. **Customize Locally (`⚙️ League`)**: Personalize your League Name, Scheduling Platform, **Paid vs. 100% Volunteer Mode**, Stipends, and Field Hotlines via browser `localStorage`—or import/export [`league_info.example.yaml`](league_info.example.yaml).
+4. **Export & Print**:
+   - **Google Docs**: Click **📋 Copy for Google Docs** on any module for rich-HTML paste fidelity (headings, tables, and callouts intact).
+   - **Laminated Quad-Fold Pocket Guides**:
+     - [`guides/html/umpire-cheat-sheet.html`](guides/html/umpire-cheat-sheet.html) — *Umpire Field Guide (v3.0)*
+     - [`guides/html/scorekeeper-cheat-sheet.html`](guides/html/scorekeeper-cheat-sheet.html) — *Official Scorekeeper & GameChanger Guide (v3.2)*
+     - [`guides/html/coach-gameday-sheet.html`](guides/html/coach-gameday-sheet.html) — *Coach's Game-Day, Bullpen & 6-Inning Fair-Rotation Card (v1.0)*
+
+---
+
+## 🧪 Automated Canary Verification
+
+Run the zero-dependency Node.js verification suite to validate referential integrity, natural sorting, XSS escaping, PII sanitization, offline readiness, and LLI rulebook guards:
+
+```bash
+node --test tests/canary_verify.mjs
+```
+
+---
+*Dedicated to Volunteer Excellence—because the kids deserve the best of us.*

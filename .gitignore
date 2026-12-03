@@ -1,8 +1,20 @@
+# Local Accountability & League PII Configs
 MISSION_LOG.md
 league_info.yaml
-rendered/
-node_modules/
-.DS_Store.*
+*league_info*.yaml
+!league_info.example.yaml
+
+# Untracked Legacy Archives & External App Artifacts (Protected on Disk)
+old/
+static/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Build / OS Artifacts
 rendered/
 node_modules/
 .DS_Store
+.DS_Store.*
