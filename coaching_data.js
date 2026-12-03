@@ -1,12 +1,11 @@
 /**
  * THE BACKSTOP — MASTER 4-PILLAR COMMUNITY BASEBALL & OFFICIATING DATA
- * VERSION: v15.0 (Career Baseball Advisory Board Edition)
+ * VERSION: v15.1 (Career Baseball Advisory Board Edition — Cache-Busting Sync)
  * BASELINE: 2025–2026 Official Little League Baseball Regulations & Playing Rules
  * SCOPE: 12U Primary (60ft, CBO Default) + 50/70 Intermediate & Juniors/Seniors (Ages 13–16)
  * PRIVACY: 100% White-Label & PII-Free — Customize locally via uic_config_v2 / league_info.yaml
  */
-
-const coachingData = {
+var coachingData = {
   "UIC-01": {
     "book": "1. UIC Command & Ops",
     "section": "01. Charter & Leadership",
@@ -1146,3 +1145,5 @@ const coachingData = {
     "content": "### 2025/2026 Little League Equipment Compliance Reference\n\n| Item & LLI Rule | Mandatory Safety Requirement & Recent Updates |\n| :--- | :--- |\n| **Catcher's Mask & Throat Guard (`Rule 1.17`)** | NOCSAE catcher's helmet (no skull caps!) **PLUS a separate \"dangling\" throat guard attached to EVERY mask—INCLUDING hockey-style helmets**—during games, infield/outfield, AND bullpen warmups! Male catchers **must wear a protective cup**. |\n| **No On-Deck Batters (`Rule 1.08 Note 1`)** | In **Majors & below (12U)**, there is **NO on-deck circle** and **no player may hold or swing a bat in or outside the dugout** until walking directly to Home Plate *(50/70, Juniors & Seniors allow 1 on-deck batter).* |\n| **Bats & Grip Substances (`Rule 1.10 & 6.06(d)`)** | All non-wood bats in 12U must bear the **USA Baseball (`USABat`)** mark *(USSSA 1.15 BPF travel bats are illegal; `50/70` allows USABat or BBCOR; `Seniors` requires BBCOR)*. **2026 `Rule 1.10 Note 2`**: Pine tar/grip tack legal on lower handle (`18\"`) only, never obscuring `USABat` stamp; **choke-knobs prohibited**. |\n| **Batting Helmets (`Rule 1.16`)** | NOCSAE stamp intact; zero cracks or missing foam; **aftermarket C-Flaps/jaw guards illegal unless manufacturer-certified for that exact helmet model**; no unapproved paint/decals. **Youth base coaches (<18) must wear helmets**. |\n| **Jewelry (`2025+ Rule 1.11(j) Removal`)** | **2025+ Update**: LLI **removed the blanket ban on jewelry**—players may wear jewelry *unless* the umpire judges a specific item poses a **safety hazard** (e.g., loose hoops/snag risk) or **pitcher distraction** (pitchers still may not wear white/gray exposed sleeves or distracting items). |\n| **Pitcher Warmups (`Rule 3.09 vs. Tourney 3(f)`)** | **2023+ Regular Season (`Rule 3.09`)**: Cleared Managers/Coaches **MAY** warm up pitchers anywhere. **All-Star Tournament (`Tourney Rule 3(f)`)**: Adults **STRICTLY PROHIBITED** from warming up pitchers! Any *player* warming up a pitcher anywhere must wear catcher's helmet + dangling throat guard (`Rule 1.17`). |\n| **Bases & Cleats (`Rules 1.06 & 1.11(h)`)** | Disengageable bases required; **Double First Base (`Rule 7.15`)** orange safety half used by BR on initial infield play; **metal cleats prohibited in 12U** *(permitted in 50/70, Juniors & Seniors unless turf rules restrict)*. |"
   }
 };
+globalThis.coachingData = coachingData;
+globalThis.BACKSTOP_DATA_VERSION = "15.1";

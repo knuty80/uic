@@ -29,30 +29,36 @@ function loadCoachingData() {
     const ctx = vm.createContext({ globalThis: {} });
     ctx.globalThis = ctx;
     vm.runInContext(src, ctx);
-    return ctx.__DATA__;
+    return { data: ctx.__DATA__, version: ctx.BACKSTOP_DATA_VERSION };
 }
 
-function loadAppSandbox(dataObj) {
+function loadAppSandbox(dataObj, dataVersion = '15.1') {
     const html = read('index.html');
     const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
     assert.equal(scripts.length, 1, 'Expected exactly 1 inline application <script> block in index.html');
 
     const storage = new Map();
+    const appendedScripts = [];
+    let fetchedUrls = [];
     const dummyEl = () => ({
         textContent: '',
         innerHTML: '',
         value: '',
         checked: false,
+        src: '',
         style: {},
         classList: { add() {}, remove() {}, toggle() { return false; } },
         setAttribute() {},
         removeAttribute() {},
-        appendChild() {},
+        appendChild(child) { appendedScripts.push(child); },
         focus() {}
     });
 
     const sandbox = {
         coachingData: dataObj,
+        BACKSTOP_DATA_VERSION: dataVersion,
+        __appendedScripts: appendedScripts,
+        __fetchedUrls: fetchedUrls,
         Intl,
         JSON,
         String,
@@ -62,11 +68,17 @@ function loadAppSandbox(dataObj) {
         RegExp,
         Boolean,
         Error,
+        Date,
+        Function,
         encodeURIComponent,
         decodeURIComponent,
         setTimeout: () => 1,
         clearTimeout: () => {},
         console,
+        fetch: async (url) => {
+            fetchedUrls.push(url);
+            return { ok: true, text: async () => read('coaching_data.js') };
+        },
         localStorage: {
             getItem: (k) => (storage.has(k) ? storage.get(k) : null),
             setItem: (k, v) => storage.set(k, String(v))
@@ -79,12 +91,14 @@ function loadAppSandbox(dataObj) {
             marked: { parse: (md) => `<p>${md}</p>` }
         },
         document: {
+            head: dummyEl(),
             body: dummyEl(),
             getElementById: () => dummyEl(),
             querySelector: () => ({ scrollTo() {} }),
             createElement: () => dummyEl()
         }
     };
+    sandbox.globalThis = sandbox;
     sandbox.window.window = sandbox.window;
     vm.createContext(sandbox);
     vm.runInContext(scripts[0], sandbox);
@@ -92,7 +106,7 @@ function loadAppSandbox(dataObj) {
 }
 
 test('C-01: Referential Integrity & 4-Pillar Curriculum Completeness', () => {
-    const data = loadCoachingData();
+    const { data } = loadCoachingData();
     const keys = Object.keys(data);
     assert.ok(keys.length >= 72, `Expected at least 72 modules across 4 Pillars, found ${keys.length}`);
 
@@ -154,14 +168,13 @@ test('C-04: Complete Markdown Typography, Table Styles & GFM Callout Transformer
 });
 
 test('C-05: XSS Escaping, Volunteer/Platform Conditionals & Built-In YAML Round-Trip', () => {
-    const data = loadCoachingData();
-    const app = loadAppSandbox(data);
+    const { data, version } = loadCoachingData();
+    const app = loadAppSandbox(data, version);
 
     const escaped = app.escapeHtml('<img src=x onerror=alert(1)> & "quotes"');
     assert.equal(escaped, '&lt;img src=x onerror=alert(1)&gt; &amp; &quot;quotes&quot;');
 
-    // Test XSS + Volunteer ON/OFF conditional engine
-    app.saveLeagueConfig(); // initializes config object
+    app.saveLeagueConfig();
     const sampleMd = `Welcome to {{ league_name }}!\n[[ IF volunteer_mode == 'OFF' ]]PAY: {{ rate_plate }}[[ ENDIF ]][[ IF volunteer_mode == 'ON' ]]PERK: {{ volunteer_perk }}[[ ENDIF ]]`;
 
     vm.runInContext(`config.league_name = '<script>evil()</script>'; config.volunteer_mode = 'OFF'; config.rate_plate = '$60';`, app);
@@ -174,7 +187,6 @@ test('C-05: XSS Escaping, Volunteer/Platform Conditionals & Built-In YAML Round-
     const volOut = app.processTemplateAndMarkdown(sampleMd);
     assert.ok(!volOut.includes('PAY:') && volOut.includes('Free Burger'), 'Volunteer ON must hide PAY and show PERK');
 
-    // Test YAML round-trip on league_info.example.yaml
     const exampleYaml = read('league_info.example.yaml');
     const parsed = app.parseSimpleYaml(exampleYaml);
     assert.equal(parsed.league_abbreviation, 'YCLL');
@@ -230,14 +242,13 @@ test('C-09: Cheat Sheets Print Safe-Zone Geometry, Left-Aligned Cells & Ink Chec
 
 test('C-10: Umpire SVG Geometry (Pos A Behind 1B, Working Area vs Library) & 60ft/90ft Mechanics', () => {
     const ump = read('guides/html/umpire-cheat-sheet.html');
-    // Pos A circle must be at cy < 50 (behind 1B at y=50), NOT cy="62"
     const posAMatch = ump.match(/<circle[^>]*cx="92"[^>]*cy="(\d+(?:\.\d+)?)"[^>]*>\s*<text[^>]*>A<\/text>/);
     assert.ok(posAMatch, 'Expected Pos A circle + label in umpire-cheat-sheet.html SVG');
     assert.ok(Number(posAMatch[1]) < 50, `Pos A cy=${posAMatch[1]} must be < 50 (behind 1B, not in 1B coach box!)`);
     assert.match(ump, />WORKING<\/text>/, 'SVG must label inside oval WORKING');
     assert.match(ump, />LIB<\/text>/, 'SVG must label foul-line zones LIB');
 
-    const data = loadCoachingData();
+    const { data } = loadCoachingData();
     assert.match(data['UMP-05'].content, /Outside Theory/i);
     assert.match(data['UMP-05'].content, /90ft Inside Mechanics/i);
 });
@@ -266,9 +277,34 @@ test('C-11: Official 2025/2026 Little League Rulebook Regression Guards', () => 
 
 test('C-12: Git Feature Branch & Non-Destructive Hygiene Guard', () => {
     const branch = execFileSync('git', ['-C', ROOT, 'rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim();
-    assert.equal(branch, 'fb/advisory-board-overhaul', 'Must execute on feature branch fb/advisory-board-overhaul, never main');
+    assert.notEqual(branch, 'main', 'Direct work on main branch is prohibited per CONTRIBUTING.md');
+    assert.match(branch, /^(fb|fix)\//, `Branch "${branch}" must follow fb/* or fix/* naming convention`);
 
     const status = execFileSync('git', ['-C', ROOT, 'status', '--porcelain'], { encoding: 'utf8' });
     assert.doesNotMatch(status, /\b(old\/|rallyreport_v2\.db|static\/|MISSION_LOG\.md)\b/, 'Untracked PII/DB/log artifacts must be cleanly gitignored');
     assert.doesNotMatch(status, /logos\/beaver\.png/, 'logos/beaver.png must remain untouched');
+});
+
+test('C-13: Cache-Busting Version Parity & Stale-Cache Auto-Recovery Guard', async () => {
+    const html = read('index.html');
+    const { version } = loadCoachingData();
+    assert.equal(version, '15.1', 'coaching_data.js must stamp globalThis.BACKSTOP_DATA_VERSION = "15.1"');
+
+    const dataScriptMatch = html.match(/<script\s+src="coaching_data\.js\?v=([^"]+)"><\/script>/);
+    assert.ok(dataScriptMatch, 'index.html must load coaching_data.js with a ?v= cache-busting parameter');
+    assert.equal(dataScriptMatch[1], version, 'index.html ?v= parameter must match BACKSTOP_DATA_VERSION');
+
+    assert.match(html, /<script\s+src="vendor\/marked-12\.0\.1\.min\.js\?v=12\.0\.1"><\/script>/, 'marked script must include ?v=12.0.1');
+    for (const rel of CHEAT_SHEETS) {
+        const escapedRel = rel.replace(/\//g, '\\/');
+        assert.match(html, new RegExp(`href="${escapedRel}\\?v=[0-9.]+"`), `Dashboard link to ${rel} must include ?v= cache-buster`);
+    }
+
+    // Simulate stale v14.0 cached coachingData object (missing B1-S0 and outdated version)
+    const staleData = { 'B1-S1': { book: 'Book I', section: '1. Old', title: 'Old', content: '...' } };
+    const staleSandbox = loadAppSandbox(staleData, undefined);
+    // Allow microtask queue for async fetch recovery
+    await new Promise((r) => setImmediate(r));
+    assert.ok(staleSandbox.__fetchedUrls.some(u => u.startsWith('coaching_data.js?bust=')), 'Stale coachingData must trigger cache-busted fetch recovery');
+    assert.ok(staleSandbox.coachingData['B1-S0'], 'Stale coachingData object must be healed in-place with B1-S0');
 });

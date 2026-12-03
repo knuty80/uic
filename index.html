@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="site-title-tag">The Backstop | Community Baseball &amp; Officiating Command Center</title>
-    <script src="vendor/marked-12.0.1.min.js"></script>
+    <script src="vendor/marked-12.0.1.min.js?v=12.0.1"></script>
     <style>
         :root {
             --accent: #1e40af;
@@ -952,7 +952,7 @@
     <!-- Accessible Status Toast -->
     <div id="toast" role="status" aria-live="polite"></div>
 
-    <script src="coaching_data.js"></script>
+    <script src="coaching_data.js?v=15.1"></script>
     <script>
         const PILLAR_BOOKS = [
             { name: "1. UIC Command & Ops", icon: "🛡️" },
@@ -1377,15 +1377,15 @@
                     <div>
                         <h3 class="section-subhead">Printable Laminated Dugout &amp; Field Pocket Guides (100% Offline Ready)</h3>
                         <div class="quick-grid">
-                            <a href="guides/html/umpire-cheat-sheet.html" class="quick-card" target="_blank" rel="noopener">
+                            <a href="guides/html/umpire-cheat-sheet.html?v=3.0" class="quick-card" target="_blank" rel="noopener">
                                 <h4>🛡️ Umpire Field Guide (Quad-Fold)</h4>
                                 <p>60ft Outside Theory &amp; Working/Library map, Plate Meeting checklist, Rule 6.06(d), Reg VI crossovers, &amp; signals.</p>
                             </a>
-                            <a href="guides/html/scorekeeper-cheat-sheet.html" class="quick-card" target="_blank" rel="noopener">
+                            <a href="guides/html/scorekeeper-cheat-sheet.html?v=3.2" class="quick-card" target="_blank" rel="noopener">
                                 <h4>📝 Official Scorekeeper Guide</h4>
                                 <p>Home Official Book rules, CBO + 6 outs, Ages 7–16 pitch/rest tables, all 3 P/C crossovers, &amp; GameChanger threshold notes.</p>
                             </a>
-                            <a href="guides/html/coach-gameday-sheet.html" class="quick-card" target="_blank" rel="noopener">
+                            <a href="guides/html/coach-gameday-sheet.html?v=1.0" class="quick-card" target="_blank" rel="noopener">
                                 <h4>📋 Coach's Game-Day &amp; Rotation Sheet</h4>
                                 <p>25-min grass warmup clock, 15-pitch bullpen budget, fair-play guardrails, &amp; write-in 12-player 6-inning CBO grid.</p>
                             </a>
@@ -1678,10 +1678,46 @@
             }
         });
 
-        function init() {
+        function bootApp() {
             loadConfig();
             applyIdentityUI();
             syncRouteFromHash();
+        }
+
+        async function healStaleDataAndBoot() {
+            const dyn = document.getElementById('dynamic-content');
+            if (dyn) {
+                dyn.innerHTML = '<div class="content-card"><p style="color:var(--text-muted);font-weight:600;">Syncing latest rulebook modules…</p></div>';
+            }
+            try {
+                const res = await fetch('coaching_data.js?bust=' + Date.now(), { cache: 'reload' });
+                if (res && res.ok) {
+                    const code = await res.text();
+                    const scope = {};
+                    const loader = new Function('globalThis', code + '\n;return coachingData;');
+                    const freshData = loader(scope);
+                    if (freshData && typeof freshData === 'object') {
+                        if (typeof coachingData === 'object' && coachingData !== null && coachingData !== freshData) {
+                            Object.keys(coachingData).forEach(k => delete coachingData[k]);
+                            Object.assign(coachingData, freshData);
+                        } else {
+                            globalThis.coachingData = freshData;
+                        }
+                        globalThis.BACKSTOP_DATA_VERSION = scope.BACKSTOP_DATA_VERSION || '15.1';
+                    }
+                }
+            } catch (err) {
+                console.warn('[Backstop] Stale-cache auto-recovery skipped:', err);
+            }
+            bootApp();
+        }
+
+        function init() {
+            if (typeof coachingData === 'undefined' || globalThis.BACKSTOP_DATA_VERSION !== '15.1' || !coachingData['B1-S0']) {
+                healStaleDataAndBoot();
+                return;
+            }
+            bootApp();
         }
 
         init();
