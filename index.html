@@ -3,328 +3,1391 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="site-title-tag">The Backstop | Community Baseball Command Center</title>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title id="site-title-tag">The Backstop | Community Baseball &amp; Officiating Command Center</title>
+    <script src="vendor/marked-12.0.1.min.js"></script>
     <style>
         :root {
-            --accent: #1e40af; /* Diamond Blue */
+            --accent: #1e40af;
+            --accent-hover: #1d4ed8;
             --accent-soft: #eff6ff;
             --bg-main: #f8fafc;
             --bg-sidebar: #ffffff;
             --text-main: #0f172a;
+            --text-body: #334155;
             --text-muted: #64748b;
             --border: #e2e8f0;
             --sidebar-width: 340px;
-            --glass: rgba(255, 255, 255, 0.8);
+            --mobile-bar-h: 56px;
         }
 
-        /* --- GLOBAL --- */
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body { 
-            font-family: 'Inter', sans-serif; background: var(--bg-main); color: var(--text-main); 
-            height: 100vh; display: flex; overflow: hidden; -webkit-font-smoothing: antialiased;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* --- SIDEBAR (GLASSMORPHISM) --- */
-        #sidebar { 
-            width: var(--sidebar-width); min-width: var(--sidebar-width); 
-            background: var(--bg-sidebar); border-right: 1px solid var(--border);
-            display: flex; flex-direction: column; height: 100vh; position: relative;
-            z-index: 20; box-shadow: 4px 0 24px -10px rgba(0,0,0,0.05);
-        }
-        .sidebar-header { 
-            padding: 28px 24px; border-bottom: 1px solid var(--border); 
-            cursor: pointer; position: relative;
-        }
-        .sidebar-header h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; color: var(--accent); }
-        .sidebar-header p { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
-        
-        .settings-cog {
-            position: absolute; top: 28px; right: 24px; font-size: 1.1rem; color: var(--text-muted);
-            cursor: pointer; transition: transform 0.3s; opacity: 0.5;
-        }
-        .settings-cog:hover { transform: rotate(45deg); opacity: 1; color: var(--accent); }
+        button { font-family: inherit; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-        .sidebar-scroll { flex-grow: 1; overflow-y: auto; padding: 16px 0; }
+        /* --- MOBILE DUGOUT TOPBAR --- */
+        .mobile-topbar {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--mobile-bar-h);
+            background: #0f172a;
+            color: #ffffff;
+            z-index: 60;
+            padding: 0 12px;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        .mobile-brand-btn {
+            background: none; border: none; color: #ffffff;
+            font-size: 0.95rem; font-weight: 800; letter-spacing: -0.02em;
+            cursor: pointer; padding: 8px; text-align: left;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            max-width: 60vw;
+        }
+        .icon-btn {
+            min-width: 44px; min-height: 44px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.18);
+            color: #ffffff;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 0 10px;
+        }
+        .icon-btn:hover { background: rgba(255,255,255,0.2); }
+
+        /* --- SIDEBAR --- */
+        #sidebar {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            z-index: 50;
+            box-shadow: 4px 0 24px -12px rgba(15, 23, 42, 0.08);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(2px);
+            z-index: 45;
+        }
+
+        .sidebar-header {
+            padding: 20px 20px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .brand-home-btn {
+            background: none; border: none; text-align: left; cursor: pointer; flex: 1;
+        }
+        .brand-home-btn h1 {
+            font-size: 1.2rem; font-weight: 800; letter-spacing: -0.03em;
+            color: var(--accent); line-height: 1.2;
+        }
+        .brand-home-btn p {
+            font-size: 0.68rem; color: var(--text-muted); font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.09em; margin-top: 4px;
+        }
+        .customize-pill {
+            background: var(--accent-soft);
+            border: 1px solid #bfdbfe;
+            color: var(--accent);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+        .customize-pill:hover { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+        /* --- SEARCH BAR --- */
+        .search-box {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            background: #fcfdff;
+        }
+        .search-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        #sidebarSearch {
+            width: 100%;
+            padding: 9px 36px 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            background: #ffffff;
+            color: var(--text-main);
+        }
+        #sidebarSearch:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+        }
+        .search-clear-btn {
+            position: absolute;
+            right: 2px;
+            width: 34px;
+            height: 34px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 1rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+        .search-clear-btn:hover { background: #f1f5f9; color: var(--text-main); }
+        .search-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .sidebar-scroll { flex-grow: 1; overflow-y: auto; padding: 10px 0 24px; }
 
         /* --- NAVIGATION TREE --- */
-        .tree-book { margin-bottom: 12px; }
-        .tree-book-header { 
-            padding: 12px 24px; font-size: 0.75rem; font-weight: 800; 
-            color: var(--text-main); text-transform: uppercase; letter-spacing: 0.05em;
-            display: flex; align-items: center; gap: 12px; background: #fafafa;
-            border-bottom: 1px solid rgba(0,0,0,0.02);
+        .tree-book { margin-bottom: 10px; }
+        .tree-book-header {
+            padding: 10px 18px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            border-top: 1px solid #f1f5f9;
+            border-bottom: 1px solid #f1f5f9;
         }
-        .tree-section-header {
-            padding: 8px 24px 8px 44px; font-size: 0.8rem; font-weight: 600;
-            color: var(--text-muted); display: flex; align-items: center; justify-content: space-between;
-            cursor: pointer; transition: all 0.2s; position: relative;
+        .tree-section-btn {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 8px 18px 8px 30px;
+            font-size: 0.79rem;
+            font-weight: 700;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.15s, color 0.15s;
         }
-        .tree-section-header:hover { color: var(--accent); background: var(--accent-soft); }
-        .tree-section-header .chevron { font-size: 0.6rem; transition: transform 0.2s; opacity: 0.4; }
-        
+        .tree-section-btn:hover { color: var(--accent); background: var(--accent-soft); }
+        .tree-section-btn .chevron { font-size: 0.62rem; transition: transform 0.2s; opacity: 0.6; }
         .tree-section.collapsed .tree-items { display: none; }
         .tree-section.collapsed .chevron { transform: rotate(-90deg); }
 
-        .tree-items { padding: 4px 0; border-left: 1px solid var(--border); margin-left: 48px; }
-        .tree-item {
-            padding: 6px 16px; font-size: 0.85rem; color: var(--text-muted);
-            cursor: pointer; transition: all 0.2s; border-radius: 4px; margin: 2px 0;
+        .tree-items {
+            padding: 3px 0;
+            border-left: 2px solid var(--border);
+            margin-left: 32px;
+            margin-right: 10px;
         }
-        .tree-item:hover { color: var(--accent); background: var(--accent-soft); }
-        .tree-item.active { color: var(--accent); font-weight: 700; background: var(--accent-soft); position: relative; }
-        .tree-item.active::before { content: ''; position: absolute; left:-1px; top:0; bottom:0; width: 4px; background: var(--accent); border-radius: 0 4px 4px 0; }
-
-        /* --- CONTENT AREA --- */
-        main { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; background: #ffffff; position: relative; }
-        #content-viewport { width: 100%; max-width: 900px; padding: 80px 48px; min-height: 100%; }
-
-        /* --- DRILLS & PLANS (BIP-READY) --- */
-        .content-card { 
-            background: #fff; padding: 60px 80px; border-radius: 1px; 
-            border: 1px solid #eee; box-shadow: 0 4px 20px -10px rgba(0,0,0,0.05); 
-            position: relative; line-height: 1.7;
+        .tree-item-btn {
+            width: 100%;
+            background: none;
+            border: none;
+            text-align: left;
+            padding: 7px 12px;
+            font-size: 0.81rem;
+            line-height: 1.35;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 0 6px 6px 0;
+            transition: all 0.15s;
+            display: block;
         }
-        .content-card h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 2rem; letter-spacing: -0.04em; color: var(--text-main); border-bottom: 4px solid var(--accent); padding-bottom: 12px; }
-        .content-card h3 { font-size: 1.15rem; font-weight: 800; margin-top: 2.5rem; margin-bottom: 1rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; }
-        .content-card p { font-size: 1.1rem; color: #334155; margin-bottom: 1.5rem; }
-        .content-card ul, .content-card ol { margin-left: 1.5rem; margin-bottom: 1.5rem; }
-        .content-card li { font-size: 1.1rem; color: #334155; margin-bottom: 0.75rem; padding-left: 8px; }
-        .content-card strong { color: var(--text-main); font-weight: 700; }
-        .content-card hr { border: none; border-top: 1px solid #f1f5f9; margin: 3rem 0; }
+        .tree-item-btn:hover { color: var(--accent); background: var(--accent-soft); }
+        .tree-item-btn.active {
+            color: var(--accent);
+            font-weight: 700;
+            background: var(--accent-soft);
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
 
-        /* Actions Bar */
-        .actions-bar { position: absolute; top: 20px; right: 20px; display: flex; gap: 8px; }
-        .action-btn { 
-            background: #fff; border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; 
-            font-size: 0.75rem; font-weight: 700; color: var(--text-muted); cursor: pointer; transition: all 0.2s;
-            display: flex; align-items: center; gap: 6px; text-decoration: none;
+        .sidebar-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            background: #fcfdff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .mode-badge {
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 99px;
+            background: #e2e8f0;
+            color: #334155;
+            font-size: 0.66rem;
+        }
+
+        /* --- MAIN VIEWPORT --- */
+        main {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--bg-main);
+            position: relative;
+        }
+        #content-viewport {
+            width: 100%;
+            max-width: 960px;
+            padding: 48px 36px 80px;
+        }
+
+        /* --- ARTICLE CARD & COMPLETE MARKDOWN TYPOGRAPHY --- */
+        .content-card {
+            background: #ffffff;
+            padding: 52px 60px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 6px 24px -12px rgba(15, 23, 42, 0.08);
+            position: relative;
+            line-height: 1.68;
+        }
+        .card-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .breadcrumb {
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 800;
+            font-size: 0.72rem;
+            letter-spacing: 0.07em;
+        }
+        .actions-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+        .action-btn {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
         }
         .action-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
+        .content-card h1 {
+            font-size: 2.15rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+            color: var(--text-main);
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 14px;
+        }
+        .content-card h2 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-top: 2.2rem;
+            margin-bottom: 0.85rem;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+        }
+        .content-card h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-top: 1.9rem;
+            margin-bottom: 0.75rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .content-card h4 {
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin-top: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+        .content-card p { font-size: 1.02rem; color: var(--text-body); margin-bottom: 1.1rem; }
+        .content-card ul, .content-card ol { margin-left: 1.4rem; margin-bottom: 1.2rem; }
+        .content-card li { font-size: 1rem; color: var(--text-body); margin-bottom: 0.55rem; padding-left: 4px; }
+        .content-card strong { color: var(--text-main); font-weight: 700; }
+        .content-card code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.88em;
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+        .content-card pre {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 14px 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 1.2rem;
+        }
+        .content-card pre code { background: none; border: none; color: inherit; padding: 0; }
+        .content-card blockquote {
+            background: #f8fafc;
+            border-left: 4px solid #64748b;
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            margin: 1.25rem 0;
+            color: #334155;
+        }
+        .content-card blockquote p:last-child { margin-bottom: 0; }
+        .content-card hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+        /* --- TABLES & CALLOUT ALERTS --- */
+        .table-wrap { width: 100%; overflow-x: auto; margin: 1.25rem 0 1.5rem; }
+        .content-card table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+        }
+        .content-card th {
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 700;
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .content-card td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            border-right: 1px solid #f1f5f9;
+            vertical-align: top;
+            color: var(--text-body);
+        }
+        .content-card tbody tr:nth-child(even) { background: #f8fafc; }
+
+        .callout {
+            padding: 14px 18px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+            margin: 1.35rem 0;
+            background: #eff6ff;
+        }
+        .callout-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+        .callout-note { background: #f8fafc; border-left-color: #475569; }
+        .callout-note .callout-label { color: #334155; }
+        .callout-tip { background: #ecfdf5; border-left-color: #059669; }
+        .callout-tip .callout-label { color: #047857; }
+        .callout-important { background: #eff6ff; border-left-color: #1d4ed8; }
+        .callout-important .callout-label { color: #1e40af; }
+        .callout-warning { background: #fffbeb; border-left-color: #d97706; }
+        .callout-warning .callout-label { color: #b45309; }
+        .callout-caution { background: #fef2f2; border-left-color: #dc2626; }
+        .callout-caution .callout-label { color: #b91c1c; }
+
+        .var-value { color: var(--accent); font-weight: 700; }
+        .var-placeholder {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .article-pager {
+            margin-top: 2.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .pager-btn {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.82rem;
+            color: var(--text-body);
+            max-width: 48%;
+            transition: all 0.15s;
+        }
+        .pager-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+        .pager-btn span { display: block; font-size: 0.68rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+
         /* --- DASHBOARD --- */
-        .dashboard { width: 100%; text-align: center; }
-        .dash-header { margin-bottom: 64px; }
-        .dash-header span { text-transform: uppercase; letter-spacing: 0.3em; font-size: 0.75rem; font-weight: 800; color: var(--accent); display: block; margin-bottom: 16px; }
-        .dash-header h1 { font-size: 3rem; font-weight: 900; letter-spacing: -0.05em; color: var(--text-main); }
-        
-        .dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 48px; }
-        .dash-card { 
-            background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 48px 32px; 
-            cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-align: center; position: relative; overflow: hidden;
-            text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        .dashboard { width: 100%; }
+        .dash-header { text-align: center; margin-bottom: 36px; }
+        .dash-header .eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 10px;
         }
-        .dash-card:hover { transform: translateY(-8px); border-color: var(--accent); box-shadow: 0 20px 25px -5px rgba(30, 64, 175, 0.1); }
-        .dash-card .icon { font-size: 2.5rem; margin-bottom: 20px; display: block; filter: grayscale(1); transition: filter 0.3s; }
-        .dash-card:hover .icon { filter: grayscale(0); }
-        .dash-card h3 { font-size: 1.125rem; font-weight: 800; margin-bottom: 12px; color: var(--text-main); }
-        .dash-card p { font-size: 0.875rem; color: var(--text-muted); line-height: 1.5; }
+        .dash-header h1 {
+            font-size: 2.65rem;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+        .dash-header p { font-size: 1.02rem; color: var(--text-muted); max-width: 660px; margin: 0 auto; line-height: 1.55; }
 
-        /* Secondary Grid (Cheat Sheets) */
-        .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-        .quick-card { 
-            background: var(--accent-soft); border: 2px solid transparent; border-radius: 12px; padding: 24px; 
-            text-decoration: none; transition: all 0.2s; text-align: left; display: flex; gap: 20px; align-items: center;
+        .dash-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 32px;
         }
-        .quick-card:hover { border-color: var(--accent); background: #fff; transform: scale(1.02); }
-        .quick-card .icon { font-size: 1.75rem; }
-        .quick-card h4 { font-size: 1rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
-        .quick-card p { font-size: 0.825rem; color: var(--text-muted); margin: 0; }
-        
-        /* Modal */
-        #modal-overlay { 
-            position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); 
-            display: none; align-items: center; justify-content: center; z-index: 100; 
+        .dash-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 26px 24px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
         }
-        .modal { background: #fff; padding: 40px; border-radius: 16px; width: 400px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
-        .modal h2 { margin-bottom: 16px; font-weight: 800; }
-        .modal input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; font-family: inherit; font-size: 1rem; }
-        .modal-btns { display: flex; justify-content: flex-end; gap: 12px; }
-        .btn-primary { background: var(--accent); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-        .btn-secondary { background: #f1f5f9; color: var(--text-muted); border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .dash-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+            box-shadow: 0 14px 24px -10px rgba(30, 64, 175, 0.15);
+        }
+        .dash-card .icon {
+            font-size: 1.75rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .dash-card h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 6px; color: var(--text-main); }
+        .dash-card p { font-size: 0.86rem; color: var(--text-muted); line-height: 1.48; margin: 0; }
+        .dash-card .count-tag {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
 
-        /* Print Overrides */
+        .tier-banner {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px 26px;
+            margin-bottom: 32px;
+        }
+        .tier-banner h2 { font-size: 1rem; font-weight: 800; margin-bottom: 14px; color: var(--text-main); }
+        .tier-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        .tier-col { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; }
+        .tier-col h4 { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; font-weight: 800; }
+        .tier-col p { font-size: 0.81rem; color: var(--text-body); line-height: 1.45; }
+
+        .section-subhead {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .quick-card {
+            background: var(--accent-soft);
+            border: 1.5px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 18px;
+            text-decoration: none;
+            transition: all 0.18s;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .quick-card:hover { border-color: var(--accent); background: #ffffff; transform: translateY(-2px); }
+        .quick-card h4 { font-size: 0.94rem; font-weight: 800; color: var(--accent); }
+        .quick-card p { font-size: 0.8rem; color: var(--text-body); line-height: 1.4; }
+
+        /* --- DIALOG MODAL (LEAGUE CUSTOMIZER) --- */
+        dialog#leagueModal {
+            margin: auto;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: min(680px, 94vw);
+            max-height: 88vh;
+            padding: 0;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+            color: var(--text-main);
+        }
+        dialog#leagueModal::backdrop {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
+        }
+        .modal-head {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+        }
+        .modal-head h2 { font-size: 1.15rem; font-weight: 800; }
+        .modal-body { padding: 20px 24px; overflow-y: auto; max-height: calc(88vh - 136px); }
+        .modal-section { margin-bottom: 22px; }
+        .modal-section h3 {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .field { display: flex; flex-direction: column; gap: 4px; }
+        .field.full { grid-column: 1 / -1; }
+        .field label { font-size: 0.73rem; font-weight: 700; color: #475569; }
+        .field input, .field select {
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 0.86rem;
+            font-family: inherit;
+            color: var(--text-main);
+            background: #ffffff;
+        }
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .yaml-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+        .modal-foot {
+            padding: 14px 24px;
+            border-top: 1px solid var(--border);
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-primary {
+            background: var(--accent); color: #ffffff; border: none;
+            padding: 9px 18px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+        }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-secondary {
+            background: #ffffff; color: #334155; border: 1px solid #cbd5e1;
+            padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+        }
+        .btn-secondary:hover { background: #f1f5f9; }
+
+        /* --- TOAST NOTIFICATION --- */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.25);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 200;
+        }
+        #toast.visible { opacity: 1; transform: translateY(0); }
+
+        /* --- RESPONSIVE BREAKPOINT (DUGOUT MOBILE) --- */
+        @media (max-width: 900px) {
+            .mobile-topbar { display: flex; }
+            #sidebar {
+                position: fixed;
+                top: var(--mobile-bar-h);
+                left: 0;
+                bottom: 0;
+                height: calc(100dvh - var(--mobile-bar-h));
+                width: min(330px, 88vw);
+                min-width: 0;
+                transform: translateX(-105%);
+            }
+            body.nav-open #sidebar { transform: translateX(0); }
+            body.nav-open .sidebar-overlay { display: block; top: var(--mobile-bar-h); }
+            main { padding-top: var(--mobile-bar-h); width: 100%; }
+            #content-viewport { padding: 20px 14px 64px; }
+            .content-card { padding: 26px 20px; }
+            .content-card h1 { font-size: 1.6rem; }
+            .dash-header h1 { font-size: 1.95rem; }
+            .dash-grid, .tier-cols, .quick-grid, .form-grid { grid-template-columns: 1fr; }
+            .article-pager { flex-direction: column; }
+            .pager-btn { max-width: 100%; }
+        }
+
+        /* --- MULTI-PAGE SAFE PRINT OVERRIDES --- */
         @media print {
-            #sidebar, .actions-bar, .dashboard, #modal-overlay { display: none !important; }
-            main { overflow: visible; background: #fff; }
-            #content-viewport { padding: 0; max-width: none; width: 100%; }
-            .content-card { box-shadow: none; border: none; padding: 0; }
-            .content-card h1 { font-size: 2rem; border-bottom: 2px solid #000; }
-            .content-card h3 { color: #000; break-after: avoid; }
-            p, li { font-size: 12pt !important; }
+            html, body {
+                height: auto !important;
+                overflow: visible !important;
+                display: block !important;
+                background: #ffffff !important;
+            }
+            .mobile-topbar, #sidebar, .sidebar-overlay, .actions-bar, .article-pager, dialog, #toast {
+                display: none !important;
+            }
+            main {
+                overflow: visible !important;
+                display: block !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            #content-viewport { padding: 0 !important; max-width: none !important; width: 100% !important; }
+            .content-card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+            .content-card h1 { font-size: 1.8rem !important; border-bottom: 2px solid #000 !important; }
+            .content-card h2, .content-card h3 { break-after: avoid; color: #000 !important; }
+            .content-card table, .callout { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
-
-        /* Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
 <body>
-    <!-- Identity Settings Modal -->
-    <div id="modal-overlay">
-        <div class="modal">
-            <h2>League Customization</h2>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">Personalize the site title for your local league (Stored locally in your browser).</p>
-            <input type="text" id="league-name-input" placeholder="e.g. Cedar Mill Little League">
-            <div class="modal-btns">
-                <button class="btn-secondary" onclick="closeModal()">Cancel</button>
-                <button class="btn-primary" onclick="saveIdentity()">Save Identity</button>
+    <!-- Mobile Dugout Header -->
+    <header class="mobile-topbar">
+        <button type="button" id="menuBtn" class="icon-btn" aria-label="Open navigation" aria-expanded="false" onclick="toggleMobileNav()">
+            ☰ Menu
+        </button>
+        <button type="button" class="mobile-brand-btn" id="mobile-site-title" onclick="goHome()">The Backstop</button>
+        <button type="button" class="icon-btn" aria-label="Customize League Profile" onclick="openLeagueModal()">
+            ⚙️
+        </button>
+    </header>
+
+    <!-- Navigation Sidebar -->
+    <nav id="sidebar" aria-label="Handbook Navigation">
+        <div class="sidebar-header">
+            <button type="button" class="brand-home-btn" onclick="goHome()">
+                <h1 id="site-title">The Backstop</h1>
+                <p id="site-subtitle">4-Pillar Command Center</p>
+            </button>
+            <button type="button" class="customize-pill" onclick="openLeagueModal()" title="Customize League Name, Platform, Volunteer Mode &amp; YAML">
+                ⚙️ League
+            </button>
+        </div>
+
+        <div class="search-box">
+            <div class="search-input-wrap">
+                <input type="search" id="sidebarSearch" placeholder="Search rules, drills, Reg VI... ( / )" aria-label="Search modules" oninput="handleSearch(this.value)">
+                <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="Clear search" onclick="clearSearch()">×</button>
+            </div>
+            <div class="search-meta">
+                <span id="searchCount">All 4 Pillars</span>
+                <span>Press <strong>/</strong> to search</span>
             </div>
         </div>
-    </div>
 
-    <nav id="sidebar">
-        <div class="sidebar-header" onclick="goHome()">
-            <h1 id="site-title">The Backstop</h1>
-            <p id="site-subtitle">Command Center</p>
-            <div class="settings-cog" onclick="openModal(event)">⚙️</div>
-        </div>
         <div class="sidebar-scroll" id="treeNav"></div>
+
+        <div class="sidebar-footer">
+            <span id="platformBadge" class="mode-badge">RefTown</span>
+            <span id="volunteerBadge" class="mode-badge">Paid Pool</span>
+        </div>
     </nav>
-    <main>
+
+    <!-- Sibling Overlay Placed AFTER #sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileNav()"></div>
+
+    <!-- Main Viewport -->
+    <main id="mainScroll">
         <div id="content-viewport">
             <div id="dynamic-content"></div>
         </div>
     </main>
 
+    <!-- Accessible League Customizer Modal -->
+    <dialog id="leagueModal" aria-labelledby="modalTitle">
+        <div class="modal-head">
+            <div>
+                <h2 id="modalTitle">League Profile &amp; Customizer</h2>
+                <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">100% private — stored locally in your browser &amp; synced to Printable Cheat Sheets.</p>
+            </div>
+            <button type="button" class="btn-secondary" onclick="closeLeagueModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-section">
+                <h3>1. Officiating Program &amp; Scheduling Platform</h3>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="cfg_assignment_tool">Scheduling Platform</label>
+                        <select id="cfg_assignment_tool" onchange="syncVolunteerFieldsUI()">
+                            <option value="RefTown">RefTown</option>
+                            <option value="ArbiterSports">ArbiterSports</option>
+                            <option value="Assignr">Assignr</option>
+                            <option value="Horizon Web Ref">Horizon Web Ref</option>
+                            <option value="Google Sheets">Google Sheets (Manual)</option>
+                            <option value="Generic Portal">Generic League Portal</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="cfg_league_id">Platform Association / Group ID</label>
+                        <input type="text" id="cfg_league_id" placeholder="e.g. YCLL--100">
+                    </div>
+                </div>
+                <div class="toggle-row">
+                    <div>
+                        <strong style="font-size: 0.84rem; display: block;">100% Volunteer Umpire Mode</strong>
+                        <span style="font-size: 0.74rem; color: var(--text-muted);">Hides pay-rate tables and activates Student Service-Hour &amp; Team Quota guides.</span>
+                    </div>
+                    <input type="checkbox" id="cfg_volunteer_toggle" style="width: 20px; height: 20px; cursor: pointer;" onchange="syncVolunteerFieldsUI()">
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h3>2. League Identity, Fields &amp; Governance</h3>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="cfg_league_name">Official League Name</label>
+                        <input type="text" id="cfg_league_name" placeholder="e.g. [Your Town] Little League">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_league_abbreviation">League Abbreviation</label>
+                        <input type="text" id="cfg_league_abbreviation" placeholder="e.g. YTLL">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_local_park_example">Primary Ballpark / Complex</label>
+                        <input type="text" id="cfg_local_park_example" placeholder="e.g. Memorial Park Complex">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_time_limit">Standard Division Time Limit</label>
+                        <input type="text" id="cfg_time_limit" placeholder="e.g. No new inning after 1 hr 45 min">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_registration_link">Umpire Registration URL</label>
+                        <input type="text" id="cfg_registration_link" placeholder="https://example.org/register">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_feedback_form_url">Public Coach Feedback Form URL</label>
+                        <input type="text" id="cfg_feedback_form_url" placeholder="https://example.org/feedback">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_agency_name">Park / Field Agency Name</label>
+                        <input type="text" id="cfg_agency_name" placeholder="e.g. City Parks &amp; Rec">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_field_status_link">Field Status URL</label>
+                        <input type="text" id="cfg_field_status_link" placeholder="https://example.org/fields">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_field_hotline">Field Hotline Phone</label>
+                        <input type="text" id="cfg_field_hotline" placeholder="e.g. 555-0100">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_status_deadline">Rainout Decision Deadline</label>
+                        <input type="text" id="cfg_status_deadline" placeholder="e.g. 3:00 PM Weekdays">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_youth_curfew_time">Youth School-Night Curfew</label>
+                        <input type="text" id="cfg_youth_curfew_time" placeholder="e.g. 9:00 PM School Nights">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_gear_shed_notes">Gear Shed / Lockbox Note</label>
+                        <input type="text" id="cfg_gear_shed_notes" placeholder="e.g. Field Shed Lockboxes">
+                    </div>
+                    <div class="field full">
+                        <label for="cfg_accountability_emails">Accountability Circle Emails (President, Player Agent, Safety, UIC)</label>
+                        <input type="text" id="cfg_accountability_emails" placeholder="president@example.org, playeragent@example.org, safety@example.org, uic@example.org">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_district_number">Little League District #</label>
+                        <input type="text" id="cfg_district_number" placeholder="e.g. 1">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_district_uic_name">District UIC Name &amp; Email</label>
+                        <input type="text" id="cfg_district_uic_name" placeholder="e.g. District UIC">
+                    </div>
+                    <div class="field full">
+                        <label for="cfg_district_uic_email">District UIC Email</label>
+                        <input type="text" id="cfg_district_uic_email" placeholder="district.uic@example.org">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-section" id="paidFieldsSection">
+                <h3>3A. Paid Official Stipends</h3>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="cfg_rate_plate">Plate Umpire Rate</label>
+                        <input type="text" id="cfg_rate_plate" placeholder="e.g. $55.00">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_rate_base">Base Umpire Rate</label>
+                        <input type="text" id="cfg_rate_base" placeholder="e.g. $40.00">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_rate_solo">Solo Umpire Rate</label>
+                        <input type="text" id="cfg_rate_solo" placeholder="e.g. $70.00">
+                    </div>
+                    <div class="field">
+                        <label for="cfg_payroll_cadence">Payroll Schedule</label>
+                        <input type="text" id="cfg_payroll_cadence" placeholder="e.g. Monthly via Treasurer">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-section" id="volunteerFieldsSection" style="display:none;">
+                <h3>3B. Volunteer Official Recognition</h3>
+                <div class="form-grid">
+                    <div class="field full">
+                        <label for="cfg_volunteer_perk">Per-Game Volunteer Perk</label>
+                        <input type="text" id="cfg_volunteer_perk" placeholder="e.g. Concession Voucher + Certified Service Hours">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-section" style="margin-bottom: 4px;">
+                <h3>4. Handover YAML Import / Export (For Tech-Savvy UICs)</h3>
+                <div class="yaml-bar">
+                    <button type="button" class="btn-secondary" onclick="document.getElementById('yamlUploadInput').click()">📂 Import league_info.yaml</button>
+                    <button type="button" class="btn-secondary" onclick="exportLeagueYaml()">⬇️ Export league_info.yaml</button>
+                    <button type="button" class="btn-secondary" onclick="resetLeagueDefaults()">↺ Reset Generic Defaults</button>
+                    <input type="file" id="yamlUploadInput" accept=".yaml,.yml,.json" style="display:none;" onchange="handleYamlImport(event)">
+                </div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <span style="font-size: 0.74rem; color: var(--text-muted);">Zero server uploads — stays in browser <code>localStorage</code>.</span>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn-secondary" onclick="closeLeagueModal()">Cancel</button>
+                <button type="button" class="btn-primary" onclick="saveLeagueConfig()">Save Profile</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Accessible Status Toast -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
     <script src="coaching_data.js"></script>
     <script>
+        const PILLAR_BOOKS = [
+            { name: "1. UIC Command & Ops", icon: "🛡️" },
+            { name: "2. Umpire Clinic & Mechanics", icon: "⚾" },
+            { name: "3. Coach's Playbook & Drill Lab", icon: "🧢" },
+            { name: "4. Parent & Safety Hub", icon: "🏛️" }
+        ];
+
+        const DEFAULT_CONFIG = {
+            assignment_tool: "RefTown",
+            volunteer_mode: "OFF",
+            league_name: "",
+            league_abbreviation: "",
+            local_park_example: "",
+            league_id: "",
+            registration_link: "",
+            feedback_form_url: "",
+            rate_plate: "",
+            rate_base: "",
+            rate_solo: "",
+            payroll_cadence: "",
+            volunteer_perk: "",
+            agency_name: "",
+            field_status_link: "",
+            field_hotline: "",
+            status_deadline: "",
+            gear_shed_notes: "",
+            time_limit: "",
+            youth_curfew_time: "",
+            accountability_emails: "",
+            district_number: "",
+            district_uic_name: "",
+            district_uic_email: ""
+        };
+
+        const PLACEHOLDER_LABELS = {
+            league_name: "Your League Name",
+            league_abbreviation: "League Abbrev",
+            local_park_example: "Main Ballpark Complex",
+            league_id: "Platform Assoc ID",
+            registration_link: "Official Registration URL",
+            feedback_form_url: "Coach Feedback Form URL",
+            rate_plate: "$55 Plate Rate",
+            rate_base: "$40 Base Rate",
+            rate_solo: "$70 Solo Rate",
+            payroll_cadence: "Monthly via Treasurer",
+            volunteer_perk: "Concession Voucher + Service Hours",
+            agency_name: "Local Parks Agency",
+            field_status_link: "Field Status URL",
+            field_hotline: "Field Hotline #",
+            status_deadline: "3:00 PM Deadline",
+            gear_shed_notes: "Field Shed Lockboxes",
+            time_limit: "1 hr 45 min",
+            youth_curfew_time: "9:00 PM School Nights",
+            accountability_emails: "President, Player Agent, Safety Officer & UIC",
+            district_number: "District #",
+            district_uic_name: "District UIC",
+            district_uic_email: "district.uic@example.org"
+        };
+
+        const naturalCompare = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
+
         let activeKey = '';
+        let searchQuery = '';
         let expandedSections = new Set();
-        let leagueName = localStorage.getItem('ll_league_name') || 'The Backstop';
+        let config = { ...DEFAULT_CONFIG };
+        let toastTimer = null;
 
-        function init() {
-            applyIdentity();
-            renderTree();
-            updateContent();
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        function applyIdentity() {
-            document.getElementById('site-title').innerText = leagueName;
-            document.getElementById('site-title-tag').innerText = `${leagueName} | Command Center`;
+        function loadConfig() {
+            try {
+                const raw = localStorage.getItem('uic_config_v2');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    config = { ...DEFAULT_CONFIG, ...parsed };
+                } else {
+                    const legacyName = localStorage.getItem('ll_league_name');
+                    if (legacyName && legacyName !== 'The Backstop') {
+                        config.league_name = legacyName;
+                    }
+                    localStorage.setItem('uic_config_v2', JSON.stringify(config));
+                }
+                const savedExp = localStorage.getItem('uic_expanded_v2');
+                if (savedExp) {
+                    expandedSections = new Set(JSON.parse(savedExp));
+                }
+            } catch (err) {
+                console.warn('[Backstop] Storage unavailable, using defaults.', err);
+            }
         }
 
-        function openModal(e) { e.stopPropagation(); document.getElementById('modal-overlay').style.display = 'flex'; document.getElementById('league-name-input').value = leagueName === 'The Backstop' ? '' : leagueName; }
-        function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; }
-        function saveIdentity() { 
-            const val = document.getElementById('league-name-input').value.trim();
-            leagueName = val || 'The Backstop';
-            localStorage.setItem('ll_league_name', leagueName);
-            applyIdentity();
-            closeModal();
+        function persistExpanded() {
+            try {
+                localStorage.setItem('uic_expanded_v2', JSON.stringify([...expandedSections]));
+            } catch (_) {}
+        }
+
+        function applyIdentityUI() {
+            const displayTitle = config.league_name ? config.league_name : 'The Backstop';
+            document.getElementById('site-title').textContent = displayTitle;
+            document.getElementById('mobile-site-title').textContent = displayTitle;
+            document.getElementById('site-title-tag').textContent = `${displayTitle} | Community Baseball Command Center`;
+            document.getElementById('platformBadge').textContent = config.assignment_tool || 'RefTown';
+            document.getElementById('volunteerBadge').textContent = config.volunteer_mode === 'ON' ? 'Volunteer Mode' : 'Paid Pool';
+        }
+
+        function renderMarkdownSafe(mdText) {
+            if (window.marked && typeof window.marked.parse === 'function') {
+                return window.marked.parse(mdText);
+            }
+            // Offline zero-dep fallback if vendor script fails to load
+            return mdText
+                .split('\n\n')
+                .map(block => {
+                    if (block.startsWith('### ')) return `<h3>${escapeHtml(block.slice(4))}</h3>`;
+                    if (block.startsWith('## ')) return `<h2>${escapeHtml(block.slice(3))}</h2>`;
+                    return `<p>${escapeHtml(block)}</p>`;
+                })
+                .join('\n');
+        }
+
+        function processTemplateAndMarkdown(rawMd) {
+            const activeTool = config.assignment_tool || 'RefTown';
+            const volMode = config.volunteer_mode === 'ON' ? 'ON' : 'OFF';
+
+            let processed = rawMd.replace(
+                /\[\[\s*IF\s+assignment_tool\s*==\s*'([^']+)'\s*\]\]([\s\S]*?)\[\[\s*ENDIF\s*\]\]/g,
+                (_, tool, inner) => (tool === activeTool ? inner : '')
+            );
+            processed = processed.replace(
+                /\[\[\s*IF\s+volunteer_mode\s*==\s*'([^']+)'\s*\]\]([\s\S]*?)\[\[\s*ENDIF\s*\]\]/g,
+                (_, mode, inner) => (mode === volMode ? inner : '')
+            );
+
+            let html = renderMarkdownSafe(processed);
+
+            // Transform GFM Alert Blockquotes: [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]
+            html = html.replace(
+                /<blockquote>\s*<p>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(?:<br\s*\/?>|\n)?([\s\S]*?)<\/blockquote>/gi,
+                (_, kind, body) => {
+                    const lower = kind.toLowerCase();
+                    const titles = {
+                        note: '📘 Field Note',
+                        tip: '💡 Veteran Tip',
+                        important: '🛡️ Official Standard',
+                        warning: '⚠️ Operational Warning',
+                        caution: '🚨 Mandatory Safety & Rule Gate'
+                    };
+                    return `<aside class="callout callout-${lower}"><span class="callout-label">${titles[lower] || kind}</span><p>${body}</aside>`;
+                }
+            );
+
+            // Wrap tables for horizontal mobile scroll
+            html = html.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
+
+            // XSS-Safe Variable Token Interpolation
+            html = html.replace(/\{\{\s*([\w_]+)\s*\}\}/g, (_, token) => {
+                const rawVal = config[token];
+                if (rawVal && String(rawVal).trim() !== '') {
+                    return `<span class="var-value">${escapeHtml(String(rawVal).trim())}</span>`;
+                }
+                const fallback = PLACEHOLDER_LABELS[token] || token;
+                return `<span class="var-placeholder">[${escapeHtml(fallback)}]</span>`;
+            });
+
+            if (config.league_name && config.league_name.trim() !== '') {
+                html = html.replace(/\[League Name\]/g, `<span class="var-value">${escapeHtml(config.league_name.trim())}</span>`);
+            }
+
+            return html;
+        }
+
+        function getOrderedEntries() {
+            const entries = Object.entries(coachingData).map(([key, val]) => ({ key, ...val }));
+            const ordered = [];
+            PILLAR_BOOKS.forEach(pillar => {
+                const inBook = entries.filter(e => e.book === pillar.name);
+                const sections = [...new Set(inBook.map(e => e.section))].sort(naturalCompare);
+                sections.forEach(sec => {
+                    const secItems = inBook.filter(e => e.section === sec).sort((a, b) => naturalCompare(a.title, b.title));
+                    secItems.forEach(item => ordered.push(item));
+                });
+            });
+            return ordered;
+        }
+
+        function matchesSearch(item, q) {
+            if (!q) return true;
+            const needle = q.toLowerCase();
+            return (
+                item.title.toLowerCase().includes(needle) ||
+                item.section.toLowerCase().includes(needle) ||
+                item.book.toLowerCase().includes(needle) ||
+                (Array.isArray(item.tags) && item.tags.some(t => t.toLowerCase().includes(needle))) ||
+                item.content.toLowerCase().includes(needle)
+            );
         }
 
         function renderTree() {
             const container = document.getElementById('treeNav');
             container.innerHTML = '';
-            const books = ["Book I", "Book II/III", "Umpire Office"];
-            const dataArr = Object.entries(coachingData).map(([k, v]) => ({ key: k, ...v }));
+            const allEntries = Object.entries(coachingData).map(([key, val]) => ({ key, ...val }));
+            const filtered = allEntries.filter(i => matchesSearch(i, searchQuery));
 
-            books.forEach(bookName => {
-                const bookItems = dataArr.filter(i => i.book === bookName);
+            document.getElementById('searchCount').textContent = searchQuery
+                ? `${filtered.length} matching module${filtered.length === 1 ? '' : 's'}`
+                : `${allEntries.length} modules across 4 Pillars`;
+            document.getElementById('searchClearBtn').style.display = searchQuery ? 'inline-flex' : 'none';
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div style="padding: 24px 20px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+                        No modules matched "<strong>${escapeHtml(searchQuery)}</strong>".
+                        <div style="margin-top: 10px;">
+                            <button type="button" class="btn-secondary" onclick="clearSearch()">Reset Search</button>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            PILLAR_BOOKS.forEach(pillar => {
+                const bookItems = filtered.filter(i => i.book === pillar.name);
                 if (bookItems.length === 0) return;
+
                 const bookDiv = document.createElement('div');
                 bookDiv.className = 'tree-book';
-                bookDiv.innerHTML = `<div class="tree-book-header"><span>${bookName === 'Book I' ? '📘' : bookName === 'Book II/III' ? '📗' : '🛡️'}</span> ${bookName.toUpperCase()}</div>`;
-                
-                const sections = [...new Set(bookItems.map(i => i.section))].sort();
+
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'tree-book-header';
+                headerDiv.innerHTML = `<span>${pillar.icon}</span><span>${escapeHtml(pillar.name)}</span>`;
+                bookDiv.appendChild(headerDiv);
+
+                const sections = [...new Set(bookItems.map(i => i.section))].sort(naturalCompare);
                 sections.forEach(secName => {
-                    const secItems = bookItems.filter(i => i.section === secName);
-                    const isExpanded = expandedSections.has(secName);
+                    const secItems = bookItems.filter(i => i.section === secName).sort((a, b) => naturalCompare(a.title, b.title));
+                    const compositeKey = `${pillar.name}::${secName}`;
+                    const isExpanded = Boolean(searchQuery) || expandedSections.has(compositeKey);
+
                     const secDiv = document.createElement('div');
                     secDiv.className = `tree-section ${isExpanded ? '' : 'collapsed'}`;
-                    const secHead = document.createElement('div');
-                    secHead.className = 'tree-section-header';
-                    secHead.innerHTML = `<span>${secName}</span><span class="chevron">▼</span>`;
-                    secHead.onclick = () => toggleSection(secName);
-                    secDiv.appendChild(secHead);
+
+                    const secBtn = document.createElement('button');
+                    secBtn.type = 'button';
+                    secBtn.className = 'tree-section-btn';
+                    secBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+                    secBtn.innerHTML = `<span>${escapeHtml(secName)}</span><span class="chevron">▼</span>`;
+                    secBtn.onclick = () => toggleSection(compositeKey);
+                    secDiv.appendChild(secBtn);
+
                     const itemsBox = document.createElement('div');
                     itemsBox.className = 'tree-items';
                     secItems.forEach(item => {
-                        const itemEl = document.createElement('div');
-                        itemEl.className = `tree-item ${activeKey === item.key ? 'active' : ''}`;
-                        itemEl.innerText = item.title;
-                        itemEl.onclick = (e) => { e.stopPropagation(); selectItem(item.key, secName); };
-                        itemsBox.appendChild(itemEl);
+                        const itemBtn = document.createElement('button');
+                        itemBtn.type = 'button';
+                        itemBtn.className = `tree-item-btn ${activeKey === item.key ? 'active' : ''}`;
+                        itemBtn.textContent = item.title;
+                        itemBtn.onclick = () => selectItem(item.key);
+                        itemsBox.appendChild(itemBtn);
                     });
+
                     secDiv.appendChild(itemsBox);
                     bookDiv.appendChild(secDiv);
                 });
+
                 container.appendChild(bookDiv);
             });
         }
 
-        function toggleSection(secName) {
-            if (expandedSections.has(secName)) expandedSections.delete(secName); else expandedSections.add(secName);
+        function toggleSection(compositeKey) {
+            if (expandedSections.has(compositeKey)) expandedSections.delete(compositeKey);
+            else expandedSections.add(compositeKey);
+            persistExpanded();
             renderTree();
         }
 
-        function selectItem(key, secName) { activeKey = key; expandedSections.add(secName); renderTree(); updateContent(); }
+        function scrollViewportTop() {
+            const mainEl = document.getElementById('mainScroll') || document.querySelector('main');
+            if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'instant' });
+            window.scrollTo(0, 0);
+        }
+
+        function selectItem(key, pushHash = true) {
+            const item = coachingData[key];
+            if (!item) {
+                console.warn(`[Backstop] Missing coachingData key: "${key}"`);
+                showToast(`Module "${key}" was not found.`);
+                goHome();
+                return;
+            }
+            activeKey = key;
+            const compositeKey = `${item.book}::${item.section}`;
+            expandedSections.add(compositeKey);
+            persistExpanded();
+
+            if (pushHash) {
+                history.pushState(null, '', '#' + encodeURIComponent(key));
+            }
+            closeMobileNav();
+            renderTree();
+            updateContent();
+            scrollViewportTop();
+        }
+
+        function goHome(pushHash = true) {
+            activeKey = '';
+            if (pushHash) {
+                history.pushState(null, '', window.location.pathname + window.location.search);
+            }
+            closeMobileNav();
+            renderTree();
+            updateContent();
+            scrollViewportTop();
+        }
 
         function updateContent() {
             const container = document.getElementById('dynamic-content');
-            if (activeKey) {
+            if (activeKey && coachingData[activeKey]) {
                 const res = coachingData[activeKey];
+                const ordered = getOrderedEntries();
+                const idx = ordered.findIndex(e => e.key === activeKey);
+                const prev = idx > 0 ? ordered[idx - 1] : null;
+                const next = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : null;
+
                 container.innerHTML = `
-                    <div class="content-card">
-                        <div class="actions-bar">
-                            <button class="action-btn" onclick="window.print()">🖨️ Print</button>
-                            <button class="action-btn" onclick="copyToClipboard()">📋 Copy</button>
+                    <article class="content-card">
+                        <div class="card-topbar">
+                            <span class="breadcrumb">${escapeHtml(res.book)} &rsaquo; ${escapeHtml(res.section)}</span>
+                            <div class="actions-bar">
+                                <button type="button" class="action-btn" onclick="copyShareLink()">🔗 Share Link</button>
+                                <button type="button" class="action-btn" onclick="copyToClipboard()">📋 Copy for Google Docs</button>
+                                <button type="button" class="action-btn" onclick="window.print()">🖨️ Print / PDF</button>
+                            </div>
                         </div>
-                        <p style="text-transform:uppercase; color:var(--accent); font-weight:800; font-size:0.75rem; margin-bottom:8px; opacity: 0.6;">${res.book} / ${res.section}</p>
-                        <h1>${res.title}</h1>
-                        <div id="md-body">${marked.parse(res.content)}</div>
-                    </div>
+                        <h1 id="article-title">${escapeHtml(res.title)}</h1>
+                        <div id="md-body">${processTemplateAndMarkdown(res.content)}</div>
+                        <nav class="article-pager" aria-label="Module Pagination">
+                            ${prev
+                                ? `<button type="button" class="pager-btn" data-nav-key="${escapeHtml(prev.key)}" onclick="selectItem(this.dataset.navKey)"><span>&larr; Previous</span><strong>${escapeHtml(prev.title)}</strong></button>`
+                                : `<div></div>`}
+                            ${next
+                                ? `<button type="button" class="pager-btn" style="text-align:right;" data-nav-key="${escapeHtml(next.key)}" onclick="selectItem(this.dataset.navKey)"><span>Next &rarr;</span><strong>${escapeHtml(next.title)}</strong></button>`
+                                : `<div></div>`}
+                        </nav>
+                    </article>
                 `;
-                window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 renderDashboard(container);
             }
         }
 
         function renderDashboard(container) {
+            const titleBanner = config.league_name ? escapeHtml(config.league_name) : 'The Backstop';
             container.innerHTML = `
                 <div class="dashboard">
                     <div class="dash-header">
-                        <span>The Gold Standard for Community Baseball</span>
-                        <h1>Diamond Command Center</h1>
+                        <span class="eyebrow">2025–2026 Official Little League Aligned &bull; 12U (60ft) + 50/70 &amp; Juniors/Seniors</span>
+                        <h1>${titleBanner} Command Center</h1>
+                        <p>One zero-server, offline-ready source of truth uniting Umpire Coordinators, Field Officials, Volunteer Coaches, and Empowered Families.</p>
                     </div>
+
                     <div class="dash-grid">
-                        <div class="dash-card" onclick="selectItem('B1-S10', '10. Parent Empowerment')">
-                            <span class="icon">🏘️</span>
-                            <h3>The Parent Shield</h3>
-                            <p>Safety, accountability, and behavioral standards for the entire league culture.</p>
-                        </div>
-                        <div class="dash-card" onclick="toggleSection('3. Infield Drills')">
-                            <span class="icon">🧢</span>
-                            <h3>The Coaching Lab</h3>
-                            <p>Veteran-grade drill library and practice planning for all age divisions.</p>
-                        </div>
-                        <div class="dash-card" onclick="toggleSection('1. Core Clinic')">
+                        <button type="button" class="dash-card" onclick="selectItem('UIC-01')">
                             <span class="icon">🛡️</span>
-                            <h3>The Umpire Office</h3>
-                            <p>Elite clinic modules for training youth and adult volunteer officials.</p>
-                        </div>
+                            <div>
+                                <h3>1. UIC Command &amp; Ops</h3>
+                                <p>Multi-platform scheduling, SafeSport/W-9 onboarding, Rule 9.03(d) youth protection, pitch-count audits, &amp; Rule 4.19 protests.</p>
+                                <span class="count-tag">14 Operational Modules &rarr;</span>
+                            </div>
+                        </button>
+                        <button type="button" class="dash-card" onclick="selectItem('UMP-01')">
+                            <span class="icon">⚾</span>
+                            <div>
+                                <h3>2. Umpire Clinic &amp; Mechanics</h3>
+                                <p>60ft Outside Theory vs. 90ft mechanics, Slot &amp; hand safety, signals, 5-minute Plate Meeting script, &amp; Solo survival.</p>
+                                <span class="count-tag">8 Field Clinic Modules &rarr;</span>
+                            </div>
+                        </button>
+                        <button type="button" class="dash-card" onclick="selectItem('B1-S0')">
+                            <span class="icon">🧢</span>
+                            <div>
+                                <h3>3. Coach's Playbook &amp; Drill Lab</h3>
+                                <p>Season management, 6-inning fair rotations, bullpen budgets, Tee-Ball-to-Seniors age ladders, &amp; 23 biomechanical drills.</p>
+                                <span class="count-tag">47 Coaching &amp; Drill Modules &rarr;</span>
+                            </div>
+                        </button>
+                        <button type="button" class="dash-card" onclick="selectItem('PAR-01')">
+                            <span class="icon">🏛️</span>
+                            <div>
+                                <h3>4. Parent &amp; LLI Safety Hub</h3>
+                                <p>Charter Integrity (Reg I(b)), the 4-Officer Accountability Circle, Regulation VI arm safety, &amp; ASAP Lightning/AQI/Concussion rules.</p>
+                                <span class="count-tag">12 Governance &amp; Safety Modules &rarr;</span>
+                            </div>
+                        </button>
                     </div>
-                    <div style="margin-top:40px; text-align:left;">
-                        <h3 style="font-size:0.8rem; letter-spacing:0.2em; color:var(--text-muted); margin-bottom:16px;">INVALUABLE QUICK-REFERENCE GUIDES</h3>
+
+                    <section class="tier-banner" aria-label="Three-Tier Ecosystem Overview">
+                        <h2>Understanding the Youth Baseball Ecosystem (Protecting Volunteer Culture)</h2>
+                        <div class="tier-cols">
+                            <div class="tier-col">
+                                <h4>Tier 1: Chartered Little League</h4>
+                                <p><strong>Neighbors coaching neighbors.</strong> 100% inclusive Continuous Batting Order, arm-first safety mandates, and community accountability.</p>
+                            </div>
+                            <div class="tier-col">
+                                <h4>Tier 2: Unaffiliated Select</h4>
+                                <p><strong>Independent supplemental bridge.</strong> Separate board, EIN, and insurance per LLI Reg I(b); Little League commitment always comes first.</p>
+                            </div>
+                            <div class="tier-col">
+                                <h4>Tier 3: Commercial Club</h4>
+                                <p><strong>Paid tournament model.</strong> Open tryouts and year-round travel—expectations that must never be forced onto Tier 1 volunteers.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div>
+                        <h3 class="section-subhead">Printable Laminated Dugout &amp; Field Pocket Guides (100% Offline Ready)</h3>
                         <div class="quick-grid">
-                            <a href="guides/html/umpire-cheat-sheet.html" class="quick-card" target="_blank">
-                                <span class="icon">🛡️</span>
-                                <div>
-                                    <h4>Umpire Cheat Sheet</h4>
-                                    <p>Standardized calls, timing, and positional mechanics.</p>
-                                </div>
+                            <a href="guides/html/umpire-cheat-sheet.html" class="quick-card" target="_blank" rel="noopener">
+                                <h4>🛡️ Umpire Field Guide (Quad-Fold)</h4>
+                                <p>60ft Outside Theory &amp; Working/Library map, Plate Meeting checklist, Rule 6.06(d), Reg VI crossovers, &amp; signals.</p>
                             </a>
-                            <a href="guides/html/scorekeeper-cheat-sheet.html" class="quick-card" target="_blank">
-                                <span class="icon">📝</span>
-                                <div>
-                                    <h4>Scorekeeper's Guide</h4>
-                                    <p>GameChanger best practices and manual scorebook legend.</p>
-                                </div>
+                            <a href="guides/html/scorekeeper-cheat-sheet.html" class="quick-card" target="_blank" rel="noopener">
+                                <h4>📝 Official Scorekeeper Guide</h4>
+                                <p>Home Official Book rules, CBO + 6 outs, Ages 7–16 pitch/rest tables, all 3 P/C crossovers, &amp; GameChanger threshold notes.</p>
+                            </a>
+                            <a href="guides/html/coach-gameday-sheet.html" class="quick-card" target="_blank" rel="noopener">
+                                <h4>📋 Coach's Game-Day &amp; Rotation Sheet</h4>
+                                <p>25-min grass warmup clock, 15-pitch bullpen budget, fair-play guardrails, &amp; write-in 12-player 6-inning CBO grid.</p>
                             </a>
                         </div>
                     </div>
@@ -332,12 +1395,295 @@
             `;
         }
 
-        function copyToClipboard() {
-            const body = document.getElementById('md-body').innerText;
-            navigator.clipboard.writeText(body).then(() => { alert('Drill instructions copied to clipboard!'); });
+        // --- RICH GOOGLE DOCS CLIPBOARD (HTML + PLAIN TEXT + FILE:// FALLBACK) ---
+        function buildGoogleDocsHtml() {
+            const titleEl = document.getElementById('article-title');
+            const bodyEl = document.getElementById('md-body');
+            if (!bodyEl) return { html: '', text: '' };
+
+            const wrapper = document.createElement('div');
+            wrapper.style.fontFamily = 'Arial, sans-serif';
+            wrapper.style.color = '#0f172a';
+            wrapper.style.lineHeight = '1.5';
+
+            if (titleEl) {
+                const h1 = document.createElement('h1');
+                h1.textContent = titleEl.textContent;
+                h1.style.fontSize = '22pt';
+                h1.style.color = '#1e40af';
+                h1.style.borderBottom = '2px solid #1e40af';
+                h1.style.paddingBottom = '6px';
+                wrapper.appendChild(h1);
+            }
+
+            const clone = bodyEl.cloneNode(true);
+            clone.querySelectorAll('button, script').forEach(el => el.remove());
+            clone.querySelectorAll('h2').forEach(el => { el.style.fontSize = '15pt'; el.style.color = '#0f172a'; el.style.marginTop = '16pt'; });
+            clone.querySelectorAll('h3').forEach(el => { el.style.fontSize = '12pt'; el.style.color = '#1e40af'; el.style.marginTop = '14pt'; });
+            clone.querySelectorAll('table').forEach(el => { el.style.borderCollapse = 'collapse'; el.style.width = '100%'; el.style.margin = '12pt 0'; });
+            clone.querySelectorAll('th').forEach(el => { el.style.border = '1px solid #94a3b8'; el.style.backgroundColor = '#1e293b'; el.style.color = '#ffffff'; el.style.padding = '6pt 8pt'; el.style.textAlign = 'left'; });
+            clone.querySelectorAll('td').forEach(el => { el.style.border = '1px solid #cbd5e1'; el.style.padding = '6pt 8pt'; });
+            clone.querySelectorAll('aside, blockquote').forEach(el => { el.style.borderLeft = '4px solid #1e40af'; el.style.backgroundColor = '#eff6ff'; el.style.padding = '8pt 12pt'; el.style.margin = '10pt 0'; });
+
+            wrapper.appendChild(clone);
+            const plainText = (titleEl ? titleEl.textContent + '\n\n' : '') + bodyEl.innerText;
+            return { html: wrapper.outerHTML, text: plainText };
         }
 
-        function goHome() { activeKey = ''; renderTree(); updateContent(); }
+        async function copyToClipboard() {
+            const { html, text } = buildGoogleDocsHtml();
+            if (!text) return;
+
+            try {
+                if (navigator.clipboard && window.ClipboardItem) {
+                    const item = new ClipboardItem({
+                        'text/html': new Blob([html], { type: 'text/html' }),
+                        'text/plain': new Blob([text], { type: 'text/plain' })
+                    });
+                    await navigator.clipboard.write([item]);
+                    showToast('Copied with rich formatting — paste directly into Google Docs!');
+                    return;
+                }
+            } catch (_) {}
+
+            // Fallback for file:// or older browsers preserving rich HTML selection
+            const temp = document.createElement('div');
+            temp.contentEditable = 'true';
+            temp.style.position = 'fixed';
+            temp.style.left = '-9999px';
+            temp.innerHTML = html;
+            document.body.appendChild(temp);
+            const range = document.createRange();
+            range.selectNodeContents(temp);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            document.execCommand('copy');
+            sel.removeAllRanges();
+            document.body.removeChild(temp);
+            showToast('Copied with rich formatting — paste directly into Google Docs!');
+        }
+
+        function copyShareLink() {
+            const url = window.location.href;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => showToast('Direct module link copied!'));
+            } else {
+                showToast('Share URL: ' + url);
+            }
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('visible');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('visible'), 3200);
+        }
+
+        // --- SEARCH & MOBILE DRAWER ---
+        function handleSearch(val) {
+            searchQuery = val.trim();
+            renderTree();
+        }
+
+        function clearSearch() {
+            searchQuery = '';
+            const input = document.getElementById('sidebarSearch');
+            input.value = '';
+            renderTree();
+            input.focus();
+        }
+
+        function toggleMobileNav() {
+            const isOpen = document.body.classList.toggle('nav-open');
+            document.getElementById('menuBtn').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+
+        function closeMobileNav() {
+            document.body.classList.remove('nav-open');
+            const btn = document.getElementById('menuBtn');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        // --- LEAGUE CUSTOMIZER DIALOG & BUILT-IN YAML PARSER/SERIALIZER ---
+        function syncVolunteerFieldsUI() {
+            const isVol = document.getElementById('cfg_volunteer_toggle').checked;
+            document.getElementById('paidFieldsSection').style.display = isVol ? 'none' : 'block';
+            document.getElementById('volunteerFieldsSection').style.display = isVol ? 'block' : 'none';
+        }
+
+        function populateModalFields() {
+            Object.keys(DEFAULT_CONFIG).forEach(k => {
+                if (k === 'volunteer_mode') {
+                    document.getElementById('cfg_volunteer_toggle').checked = (config.volunteer_mode === 'ON');
+                } else {
+                    const el = document.getElementById('cfg_' + k);
+                    if (el) el.value = config[k] || '';
+                }
+            });
+            syncVolunteerFieldsUI();
+        }
+
+        function openLeagueModal() {
+            populateModalFields();
+            const dlg = document.getElementById('leagueModal');
+            if (typeof dlg.showModal === 'function') dlg.showModal();
+            else dlg.setAttribute('open', 'open');
+        }
+
+        function closeLeagueModal() {
+            const dlg = document.getElementById('leagueModal');
+            if (typeof dlg.close === 'function') dlg.close();
+            else dlg.removeAttribute('open');
+        }
+
+        function saveLeagueConfig() {
+            const updated = { ...DEFAULT_CONFIG };
+            Object.keys(DEFAULT_CONFIG).forEach(k => {
+                if (k === 'volunteer_mode') {
+                    updated.volunteer_mode = document.getElementById('cfg_volunteer_toggle').checked ? 'ON' : 'OFF';
+                } else {
+                    const el = document.getElementById('cfg_' + k);
+                    if (el) updated[k] = el.value.trim();
+                }
+            });
+            config = updated;
+            try {
+                localStorage.setItem('uic_config_v2', JSON.stringify(config));
+            } catch (_) {}
+            applyIdentityUI();
+            updateContent();
+            closeLeagueModal();
+            showToast('League profile saved locally & synced across guides!');
+        }
+
+        function resetLeagueDefaults() {
+            config = { ...DEFAULT_CONFIG };
+            try {
+                localStorage.setItem('uic_config_v2', JSON.stringify(config));
+            } catch (_) {}
+            populateModalFields();
+            applyIdentityUI();
+            updateContent();
+            showToast('Reset to generic community defaults.');
+        }
+
+        function parseSimpleYaml(text) {
+            const trimmed = text.trim();
+            if (trimmed.startsWith('{')) {
+                return JSON.parse(trimmed);
+            }
+            const out = {};
+            trimmed.split(/\r?\n/).forEach(line => {
+                const clean = line.trim();
+                if (!clean || clean.startsWith('#')) return;
+                const colonIdx = clean.indexOf(':');
+                if (colonIdx === -1) return;
+                const key = clean.slice(0, colonIdx).trim();
+                let val = clean.slice(colonIdx + 1).trim();
+                if ((val.startsWith('"') && val.includes('"', 1)) || (val.startsWith("'") && val.includes("'", 1))) {
+                    const quote = val[0];
+                    const endQuote = val.indexOf(quote, 1);
+                    val = val.slice(1, endQuote).replace(/\\"/g, '"');
+                } else {
+                    const hashIdx = val.indexOf(' #');
+                    if (hashIdx !== -1) val = val.slice(0, hashIdx).trim();
+                }
+                if (key in DEFAULT_CONFIG) {
+                    if (key === 'volunteer_mode') {
+                        out[key] = /^(on|true|yes)$/i.test(val) ? 'ON' : 'OFF';
+                    } else {
+                        out[key] = val;
+                    }
+                }
+            });
+            return out;
+        }
+
+        function serializeSimpleYaml(cfgObj) {
+            const lines = [
+                '# The Backstop — League Configuration Profile',
+                '# Generated locally in browser (keep private / gitignored if populated with personal contacts)',
+                ''
+            ];
+            Object.keys(DEFAULT_CONFIG).forEach(k => {
+                const safeVal = String(cfgObj[k] ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+                lines.push(`${k}: "${safeVal}"`);
+            });
+            return lines.join('\n') + '\n';
+        }
+
+        function exportLeagueYaml() {
+            const tempCfg = { ...config };
+            Object.keys(DEFAULT_CONFIG).forEach(k => {
+                if (k === 'volunteer_mode') {
+                    tempCfg.volunteer_mode = document.getElementById('cfg_volunteer_toggle').checked ? 'ON' : 'OFF';
+                } else {
+                    const el = document.getElementById('cfg_' + k);
+                    if (el) tempCfg[k] = el.value.trim();
+                }
+            });
+            const yamlStr = serializeSimpleYaml(tempCfg);
+            const blob = new Blob([yamlStr], { type: 'text/yaml;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'league_info.yaml';
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast('Exported league_info.yaml!');
+        }
+
+        function handleYamlImport(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const parsed = parseSimpleYaml(String(e.target.result || ''));
+                    config = { ...DEFAULT_CONFIG, ...parsed };
+                    localStorage.setItem('uic_config_v2', JSON.stringify(config));
+                    populateModalFields();
+                    applyIdentityUI();
+                    updateContent();
+                    showToast('Imported YAML configuration successfully!');
+                } catch (err) {
+                    showToast('Could not parse YAML file — check formatting.');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // --- HASH ROUTING & KEYBOARD SHORTCUTS ---
+        function syncRouteFromHash() {
+            const rawHash = decodeURIComponent(window.location.hash.replace(/^#/, '').trim());
+            if (rawHash && coachingData[rawHash]) {
+                selectItem(rawHash, false);
+            } else {
+                activeKey = '';
+                renderTree();
+                updateContent();
+            }
+        }
+
+        window.addEventListener('hashchange', syncRouteFromHash);
+        window.addEventListener('keydown', e => {
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (e.key === '/' && tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+                e.preventDefault();
+                document.getElementById('sidebarSearch').focus();
+            } else if (e.key === 'Escape') {
+                closeMobileNav();
+            }
+        });
+
+        function init() {
+            loadConfig();
+            applyIdentityUI();
+            syncRouteFromHash();
+        }
+
         init();
     </script>
 </body>

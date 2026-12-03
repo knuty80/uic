@@ -1,26 +1,27 @@
-# Contributing to the UIC Handbook
+# Contributing to The Backstop
 
-Thank you for your interest in improving the Umpire Coordinator Handbook! This project is designed as a template for youth baseball organizations to maintain high standards and operational continuity.
+Thank you for helping improve **The Backstop: Community Baseball & Officiating Command Center**! This repository serves as a white-label, open-source standard for chartered Little League communities.
 
-## How to Contribute
+## Architecture Overview
+- [`index.html`](index.html): Zero-backend browser application (Mobile Drawer, Instant Search, `#Hash` routing, `<dialog>` League Customizer, YAML Import/Export, and Google Docs Rich HTML Clipboard).
+- [`coaching_data.js`](coaching_data.js): Master data store containing all modules across the **Four Pillars** (*UIC Command & Ops*, *Umpire Clinic & Mechanics*, *Coach's Playbook & Drill Lab*, and *Parent & Safety Hub*).
+- [`guides/html/`](guides/html/): Self-contained, 100% offline landscape quad-fold printable guides (`umpire-cheat-sheet.html`, `scorekeeper-cheat-sheet.html`, `coach-gameday-sheet.html`).
+- [`league_info.example.yaml`](league_info.example.yaml): Sanitized starter profile for tech-savvy UIC handovers.
+- [`tests/canary_verify.mjs`](tests/canary_verify.mjs): Zero-dependency Node.js Canary test suite (`C-01`–`C-12`).
 
-### Submitting Change Requests
-If you have suggestions for improvement, please follow these steps:
-1. **Open an Issue:** Describe the change you'd like to see. Is it a rule update, a new RefTown workflow, or a clarification?
-2. **Propose the Text:** If possible, provide the updated text or a draft of the new section.
-3. **Wait for Feedback:** We aim to maintain a "Veteran UIC" persona throughout the manual—authoritative yet supportive.
+## Pull Requests & Feature-Branch Mandate
+**This repository enforces a strict Feature Branch (`fb/*` or `fix/*`) workflow:**
+1. **No Direct Commits to `main`**: Never commit or push directly to `main`.
+2. **Branch Naming**: Create a descriptive branch (e.g., `fb/add-bunt-progression` or `fix/reg-vi-table`).
+3. **100% PII & Brand Sanitization**: Never commit real volunteer names, personal emails, local league names/IDs, commercial facility brands, or `.db` / `league_info.yaml` files. Use dynamic `{{ variable }}` tokens instead.
+4. **Run Canary Verification Before Opening a PR**:
+   ```bash
+   node --test tests/canary_verify.mjs
+   ```
 
-### Pull Requests & Branching
-**This repository enforces a strict Feature Branch (FB) workflow.**
-1. **No Direct Commits:** Committing directly to the `main` branch is strictly prohibited, even for repository owners.
-2. **Branch Naming:** Create a new branch for every change (e.g., `fb/update-pitch-counts` or `fix/reftown-link`).
-3. **The Review Loop:** All changes must be submitted via a Pull Request (PR) or Merge Request (MR).
-4. **Sanitization Check:** Before merging, ensure no league-specific data (IDs, personal names, local locations) has been introduced. Use placeholders like `[League Name]` instead.
+## Style & Rulebook Standards
+- **Zero-Assumption**: Cite exact **Official Little League Regulations and Playing Rules** (distinguishing 12U 60ft rules from 50/70 & 90ft Junior/Senior rules, and Regular Season vs. International Tournament rules).
+- **Offline & Print Fidelity**: Never introduce unpinned external CDN scripts (`cdn.tailwindcss.com`, etc.). Verify all quad-fold sheets print cleanly on 1 landscape page (`10.5in × 7.98in` within `0.25in` `@page` safe margins).
 
-## Style Guidelines
-- **Zero-Assumption:** Do not assume the reader knows the intricacies of RefTown or local board politics. Explain the "Why" behind the "How."
-- **Resilient Linking:** Avoid deep-linking to specific articles that may break. Use portal-level links and provide navigation instructions.
-- **Aesthetics:** If modifying HTML templates, ensure they remain optimized for browser-side printing (Ctrl+P).
-
-## Legal Note
-By contributing, you agree that your suggestions and content will be made available under the same license as the rest of the repository.
+## License
+By contributing, you agree that your contributions are licensed under the repository's [LICENSE](LICENSE).

@@ -3,299 +3,398 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Coach & Scorekeeper Guide (Cheat Sheet)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Official Scorekeeper &amp; Coach Guide (Quad-Fold Cheat Sheet v3.2)</title>
     <style>
-        /* Screen preview styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
         body {
-            background-color: #f1f5f9;
-            padding: 2rem;
-            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #e2e8f0;
+            padding: 20px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #0f172a;
             display: flex;
             justify-content: center;
         }
-        
-        /* 11x8.5 Landscape 4-Fold Layout */
-        .page {
-            width: 11in;
-            height: 8.5in;
-            background: white;
-            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-            position: relative;
-            display: grid;
-            grid-template-columns: 5.5in 5.5in;
-            grid-template-rows: 4.25in 4.25in;
-            background-color: white;
-            overflow: hidden;
+        .toolbar {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 50;
         }
+        .print-btn {
+            background: #047857;
+            color: #ffffff;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(4, 120, 87, 0.28);
+        }
+        .print-btn:hover { background: #065f46; }
 
-        /* Print-specific styling */
         @page {
             size: letter landscape;
-            margin: 0;
+            margin: 0.25in;
+        }
+        .page {
+            width: 10.5in;
+            height: 7.98in;
+            background: #ffffff;
+            box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.18);
+            display: grid;
+            grid-template-columns: 5.25in 5.25in;
+            grid-template-rows: 3.99in 3.99in;
+            overflow: hidden;
+            break-inside: avoid;
+            page-break-after: avoid;
         }
         @media print {
-            body {
-                background-color: white;
-                padding: 0;
-                display: block;
-            }
-            .page {
-                width: 11in;
-                height: 8.5in;
-                margin: 0;
-                box-shadow: none;
-            }
-            .no-print {
-                display: none !important;
-            }
-            /* Ensure fold lines print faintly */
-            .panel-1 { border-right: 1px dashed #cbd5e1 !important; border-bottom: 1px dashed #cbd5e1 !important; }
-            .panel-2 { border-bottom: 1px dashed #cbd5e1 !important; }
-            .panel-3 { border-right: 1px dashed #cbd5e1 !important; }
+            body { background: #ffffff; padding: 0; display: block; }
+            .page { box-shadow: none; margin: 0; }
+            .no-print { display: none !important; }
         }
 
-        /* Panel constraints */
         .panel {
-            padding: 0.35in;
-            box-sizing: border-box;
-            overflow: hidden;
             display: flex;
             flex-direction: column;
-            min-height: 0; /* Prevent grid growth */
+            justify-content: space-between;
+            overflow: hidden;
+            min-height: 0;
             position: relative;
+            text-align: left;
+        }
+        .panel-1 { padding: 0.12in 0.20in 0.16in 0.12in; border-right: 1px dashed #94a3b8; border-bottom: 1px dashed #94a3b8; }
+        .panel-2 { padding: 0.12in 0.12in 0.16in 0.20in; border-bottom: 1px dashed #94a3b8; }
+        .panel-3 { padding: 0.16in 0.20in 0.12in 0.12in; border-right: 1px dashed #94a3b8; }
+        .panel-4 { padding: 0.16in 0.12in 0.12in 0.20in; }
+
+        .doc-header {
+            border-bottom: 2px solid #064e3b;
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+        }
+        .doc-header h1 {
+            font-size: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+        }
+        .header-sub {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 3px;
+        }
+        .header-sub span {
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .motto-pill {
+            background: #047857;
+            color: #ffffff !important;
+            font-size: 8.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 2px 6px;
+            border-radius: 4px;
         }
 
-        /* Fold Lines */
-        .panel-1 { border-right: 1px dashed #cbd5e1; border-bottom: 1px dashed #cbd5e1; }
-        .panel-2 { border-bottom: 1px dashed #cbd5e1; }
-        .panel-3 { border-right: 1px dashed #cbd5e1; }
-        .panel-4 { }
-
-        /* Compact Table Styling */
-        .signal-table th {
-            background-color: #1e293b;
-            color: white;
-            padding: 0.25rem 0.5rem;
-            text-align: left;
-            font-size: 0.65rem;
+        .sec-title {
+            font-size: 11px;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
+            color: #0f172a;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 2px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .bullet-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4.5px;
+            text-align: left;
+        }
+        .bullet-list li {
+            font-size: 9.4px;
+            line-height: 1.25;
+            color: #334155;
+        }
+        .bullet-list strong { color: #0f172a; }
+        .accent-green { color: #047857 !important; font-weight: 800; }
+        .accent-red { color: #b91c1c !important; font-weight: 800; }
+
+        .official-banner {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 5px;
+            padding: 5px 8px;
+            font-size: 9px;
+            line-height: 1.24;
+            color: #064e3b;
+        }
+
+        .two-tables {
+            display: grid;
+            grid-template-columns: 42% 58%;
+            gap: 6px;
+            margin-bottom: 5px;
+        }
+        .signal-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #cbd5e1;
+            text-align: left;
+        }
+        .signal-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 3px 5px;
+            text-align: left;
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
         .signal-table td {
-            padding: 0.25rem 0.5rem;
+            padding: 2.5px 5px;
             border-bottom: 1px solid #e2e8f0;
-            font-size: 0.7rem;
+            text-align: left;
+            font-size: 8.5px;
+            line-height: 1.18;
+            color: #334155;
+        }
+        .signal-table tr:nth-child(even) td { background: #f8fafc; }
+        .signal-table tr:last-child td { border-bottom: none; }
+
+        .reg-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            padding: 5px 7px;
+            text-align: left;
+        }
+        .reg-box h4 {
+            font-size: 9.2px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #7f1d1d;
+            margin-bottom: 3px;
+        }
+        .reg-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            font-size: 8.4px;
             line-height: 1.2;
         }
-        .signal-table tr:last-child td {
-            border-bottom: none;
+        .reg-cell { border-left: 2px solid #dc2626; padding-left: 4px; }
+
+        .pos-legend {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            padding: 5px 8px;
+            font-size: 9.2px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .conduct-item {
+            border-left: 2.5px solid #94a3b8;
+            padding-left: 6px;
+            font-size: 9.2px;
+            line-height: 1.24;
+            color: #334155;
+            margin-bottom: 4.5px;
+        }
+        .conduct-item.red { border-left-color: #dc2626; }
+
+        .footer-strip {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 4px;
+            padding: 4px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 8.2px;
         }
     </style>
 </head>
-<body class="text-slate-800">
-
-    <!-- Print Button (Hidden when printing) -->
-    <div class="fixed top-4 right-4 no-print z-50">
-        <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded shadow-lg flex items-center gap-2 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-            Print Quad-Fold
-        </button>
+<body>
+    <div class="toolbar no-print">
+        <button type="button" class="print-btn" onclick="window.print()">🖨️ Print Quad-Fold (1 Page)</button>
     </div>
 
-    <!-- 11 x 8.5 Page Container -->
     <div class="page">
-        
-        <!-- PANEL 1: Top Left -->
-        <div class="panel panel-1 flex flex-col">
-            <header class="border-b-2 border-emerald-900 pb-2 mb-3">
-                <h1 class="text-2xl font-black uppercase tracking-tight text-slate-900 leading-none">Coach & Scorekeeper</h1>
-                <div class="flex justify-between items-center mt-1">
-                    <h2 class="text-xs font-bold text-slate-500 uppercase tracking-widest">League Quick Reference</h2>
-                    <div class="bg-emerald-700 text-white font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded">
-                        Prepare. Track. Respect.
+        <!-- PANEL 1: Top Left — Official Book, CBO & Time Limits -->
+        <div class="panel panel-1">
+            <div>
+                <header class="doc-header">
+                    <h1>Coach &amp; Scorekeeper</h1>
+                    <div class="header-sub">
+                        <span id="leagueBadge">2025–2026 Official Scorebooth Reference</span>
+                        <div class="motto-pill">Prepare &bull; Track &bull; Verify</div>
                     </div>
-                </div>
-            </header>
+                </header>
 
-            <section class="flex-grow">
-                <h3 class="flex items-center gap-1.5 text-sm font-bold uppercase text-slate-900 border-b border-slate-200 pb-1 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    Pre-Game & Lineups
-                </h3>
-                <ul class="space-y-2 text-xs">
-                    <li class="flex flex-col">
-                        <span class="font-bold text-emerald-700">Lineup Cards:</span>
-                        <span class="text-slate-600 leading-snug">Must be provided to the plate umpire and opposing scorekeeper 5 minutes prior to first pitch. Include Name, Number, and starting position.</span>
+                <div class="official-banner" style="margin-bottom:6px;">
+                    <strong>OFFICIAL RECORD (LLI Reg VI(e)):</strong> Unless a press-box official is appointed, <strong>HOME TEAM = OFFICIAL SCOREBOOK &amp; OFFICIAL PITCH COUNT RECORDER</strong>. Away GameChanger is unofficial!
+                </div>
+
+                <h3 class="sec-title"><span>Pre-Game, CBO &amp; Time Limits</span><span>Rules 4.04 / 4.11d</span></h3>
+                <ul class="bullet-list">
+                    <li>
+                        <span class="accent-green">Lineup Cards (T-5 Min):</span> Exchange with Plate Umpire &amp; opposing book 5 mins prior. Include <strong>Name, Jersey #, League Age</strong> (critical for mixed-age pitch limits!), <strong>Starting P &amp; C</strong>, and ineligible pitchers.
                     </li>
-                    <li class="flex flex-col">
-                        <span class="font-bold text-emerald-700">Mandatory Play:</span>
-                        <span class="text-slate-600 leading-snug">Every player must play at least 2 consecutive innings in the field and bat once. Report subs to umpire.</span>
+                    <li>
+                        <span class="accent-green">CBO &amp; Mandatory Play (Reg IV(i)):</span> <strong>ALL uniformed players present bat continuously</strong> (free defensive swaps; injured/departed = skip w/ NO out; late arrival = bottom of order) + play <strong>6 defensive outs</strong>. Only report <strong>Pitcher/Catcher</strong> changes! <em>(2-out P/C courtesy runner = last recorded out, Rule 7.14b).</em>
                     </li>
-                    <li class="flex flex-col">
-                        <span class="font-bold text-emerald-700">Time Limits:</span>
-                        <span class="text-slate-600 leading-snug">No new inning after 1 hr 45 min. Score rolls back to the end of the last full inning on "Drop Dead" stop.</span>
+                    <li>
+                        <span class="accent-green">Time Limits &amp; Drop-Dead Trap:</span> <span id="timeLimitSpan">No new inning after 1 hr 45 min</span> (new inning starts the instant 3rd out is made). On a Drop-Dead stop, score reverts to last full inning <u>unless</u> Home tied/took lead in bottom half. <strong class="accent-red">NEVER tap "Undo" in GameChanger to roll back score—all pitches thrown STILL COUNT!</strong>
                     </li>
                 </ul>
-            </section>
-        </div>
-
-        <!-- PANEL 2: Top Right -->
-        <div class="panel panel-2 flex flex-col text-right">
-            <h3 class="flex items-center justify-end gap-1.5 text-sm font-bold uppercase text-slate-900 border-b border-slate-200 pb-1 mb-2">
-                Pitching Limitations & Rest
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
-            </h3>
-            
-            <p class="text-[10px] mb-1.5 leading-tight text-slate-600">Scorekeepers must track pitches and alert the head coach when a pitcher is within 15 pitches of their limit. <strong class="text-red-700">Accuracy is critical: pitch counts dictate required rest and eligibility.</strong> <strong class="text-slate-900">May finish the current batter if reached during an at-bat.</strong></p>
-
-            <table class="w-full signal-table border border-slate-200 rounded overflow-hidden shadow-sm mt-1 mb-2">
-                <thead>
-                    <tr>
-                        <th class="w-1/3">Age Group</th>
-                        <th class="w-2/3">Daily Pitch Limit</th>
-                    </tr>
-                </thead>
-                <tbody class="bg-white text-slate-700">
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-slate-900">7-8 Years</td>
-                        <td>50 pitches per day</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-slate-900">9-10 Years</td>
-                        <td>75 pitches per day</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-slate-900">11-12 Years</td>
-                        <td>85 pitches per day</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <table class="w-full signal-table border border-slate-200 rounded overflow-hidden shadow-sm">
-                <thead>
-                    <tr>
-                        <th class="w-1/3">Pitches Thrown</th>
-                        <th class="w-2/3">Required Rest Days</th>
-                    </tr>
-                </thead>
-                <tbody class="bg-white text-slate-700">
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-emerald-700">1 - 20</td>
-                        <td>0 Calendar Days</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-emerald-700">21 - 35</td>
-                        <td>1 Calendar Day</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-emerald-700">36 - 50</td>
-                        <td>2 Calendar Days</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-emerald-700">51 - 65</td>
-                        <td>3 Calendar Days</td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="font-bold text-emerald-700">66+</td>
-                        <td>4 Calendar Days</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- PANEL 3: Bottom Left -->
-        <div class="panel panel-3 flex flex-col justify-between">
-            <section>
-                <h3 class="flex items-center gap-1.5 text-sm font-bold uppercase text-slate-900 border-b border-slate-200 pb-1 mb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
-                    GameChanger Essentials
-                </h3>
-                
-                <ul class="space-y-2 text-xs mb-3">
-                    <li class="flex flex-col">
-                        <span class="font-bold text-slate-900">Pre-Game Setup:</span>
-                        <span class="text-slate-600 leading-tight text-[10px]">Input the opposing team's official lineup card before the first pitch. Verify both starting pitchers are accurately set.</span>
-                    </li>
-                    <li class="flex flex-col">
-                        <span class="font-bold text-slate-900">Pitch Count Alerts:</span>
-                        <span class="text-slate-600 leading-tight text-[10px]">GameChanger tracks pitches, but you must verbally alert the coach when a pitcher is 15 pitches away from their limit.</span>
-                    </li>
-                    <li class="flex flex-col">
-                        <span class="font-bold text-slate-900">Substitutions:</span>
-                        <span class="text-slate-600 leading-tight text-[10px]">Log defensive and offensive substitutions immediately as they are reported to the umpire to maintain accurate mandatory play records.</span>
-                    </li>
-                    <li class="flex flex-col">
-                        <span class="font-bold text-slate-900">The "Undo" Button:</span>
-                        <span class="text-slate-600 leading-tight text-[10px]">If a play is entered incorrectly, use the Undo button immediately rather than trying to fix it later. Accuracy takes priority over speed.</span>
-                    </li>
-                </ul>
-            </section>
-
-            <section class="bg-red-50 p-2 rounded border border-red-200 mb-2">
-                <h3 class="flex items-center gap-1.5 text-[10px] font-black uppercase text-red-900 mb-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-700"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                    Pitch/Catch Eligibility (Rule VI)
-                </h3>
-                <div class="grid grid-cols-2 gap-2 text-[9px] leading-tight">
-                    <div class="pl-1.5 border-l-2 border-red-600">
-                        <strong class="text-slate-900 uppercase">P &rarr; C:</strong> <br><strong class="text-red-700">41+ Pitches</strong> = No Catch.
-                    </div>
-                    <div class="pl-1.5 border-l-2 border-red-600">
-                        <strong class="text-slate-900 uppercase">C &rarr; P:</strong> <br><strong class="text-red-700">4+ Innings</strong> = No Pitch.
-                    </div>
-                </div>
-            </section>
-
-            <section class="bg-slate-100 p-2.5 rounded border border-slate-200">
-                <h3 class="text-xs font-bold uppercase text-slate-900 mb-1">Defense Position Numbers</h3>
-                <div class="text-[9px] text-slate-600 leading-relaxed">
-                    <strong class="text-slate-800">1:</strong> P | <strong class="text-slate-800">2:</strong> C | <strong class="text-slate-800">3:</strong> 1B | <strong class="text-slate-800">4:</strong> 2B | <strong class="text-slate-800">5:</strong> 3B | <strong class="text-slate-800">6:</strong> SS | <strong class="text-slate-800">7:</strong> LF | <strong class="text-slate-800">8:</strong> CF | <strong class="text-slate-800">9:</strong> RF
-                </div>
-            </section>
-        </div>
-
-        <!-- PANEL 4: Bottom Right -->
-        <div class="panel panel-4 flex flex-col text-right">
-            <section class="flex-grow">
-                <h3 class="flex items-center justify-end gap-1.5 text-sm font-bold uppercase text-slate-900 border-b border-slate-200 pb-1 mb-2">
-                    Umpire Interaction & Conduct
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                </h3>
-                
-                <div class="space-y-2 text-[10px] leading-tight">
-                    <div class="bg-emerald-50 p-2 rounded border border-emerald-100">
-                        <span class="font-bold text-emerald-900 block mb-0.5">The Golden Rule</span>
-                        <span class="text-slate-700">Only the <strong class="underline">Head Coach</strong> may approach the umpire to discuss a call. Assistant coaches and scorekeepers must direct questions through the Head Coach.</span>
-                    </div>
-                    
-                    <ul class="space-y-2 pl-1">
-                        <li class="flex items-start gap-1.5 border-l-2 border-slate-300 pl-2">
-                            <div><span class="font-bold text-slate-900 block">Judgment Calls</span> <span class="text-slate-600">Balls/Strikes, Safe/Out, and Fair/Foul are judgment calls. They are <strong class="text-red-600">NOT</strong> arguable. Arguing judgment calls will result in an immediate warning.</span></div>
-                        </li>
-                        <li class="flex items-start gap-1.5 border-l-2 border-slate-300 pl-2">
-                            <div><span class="font-bold text-slate-900 block">Rule Interpretations</span> <span class="text-slate-600">If you believe a rule was applied incorrectly, request "Time". Once granted, approach the umpire respectfully to discuss the rule application.</span></div>
-                        </li>
-                        <li class="flex items-start gap-1.5 border-l-2 border-slate-300 pl-2">
-                            <div><span class="font-bold text-slate-900 block">Dugout Control</span> <span class="text-slate-600">The Head Coach is entirely responsible for the behavior of their players, assistant coaches, and parents in the stands.</span></div>
-                        </li>
-                    </ul>
-                </div>
-            </section>
-
-            <!-- Local League Personalization Placeholder -->
-            <div class="mt-2 text-center bg-slate-800 text-white rounded p-1">
-                <span class="text-[9px] font-bold uppercase tracking-wider block">Set the Standard</span>
-                <span class="text-[8px] text-slate-300">Youth baseball thrives on sportsmanship. Lead by example.</span>
-            </div>
-
-            <!-- Footer versioning -->
-            <div class="absolute bottom-2 right-2 text-[9px] text-slate-400 font-mono no-print">
-                v1.5 | 4-Fold Layout
             </div>
         </div>
 
+        <!-- PANEL 2: Top Right — Ages 7–16 Pitch Limits, Rest & Regulation VI -->
+        <div class="panel panel-2">
+            <div>
+                <h3 class="sec-title"><span>LLI Regulation VI Pitch Limits &amp; Rest</span><span>Ages 7–16</span></h3>
+                <p style="font-size: 8.8px; line-height: 1.2; color: #334155; margin-bottom: 4px;">
+                    Alert manager at <strong>15 pitches from limit</strong> &amp; notify Plate Umpire at daily max. <strong>Threshold Revert (Reg VI(d)):</strong> Reaching daily max OR any rest/catcher threshold (<strong>20/35/50/65</strong> or <strong>40</strong>) mid-batter reverts to lower tier <em>if removed right after that batter</em>!
+                </p>
+
+                <div class="two-tables">
+                    <table class="signal-table">
+                        <thead><tr><th>League Age</th><th>Max / Day</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>7 – 8 Yrs</strong></td><td><strong>50</strong> pitches</td></tr>
+                            <tr><td><strong>9 – 10 Yrs</strong></td><td><strong>75</strong> pitches</td></tr>
+                            <tr><td><strong>11 – 12 Yrs</strong></td><td><strong>85</strong> pitches</td></tr>
+                            <tr><td><strong>13 – 16 Yrs</strong></td><td><strong>95</strong> pitches</td></tr>
+                            <tr><td colspan="2" style="font-size:7.6px; color:#64748b;"><em>Age 6 may NOT pitch (Reg VIa)</em></td></tr>
+                        </tbody>
+                    </table>
+
+                    <table class="signal-table">
+                        <thead><tr><th>&le;14u Pitches</th><th>15–16u</th><th>Calendar Rest</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong class="accent-green">1 – 20</strong></td><td>1 – 30</td><td><strong>0</strong> Days</td></tr>
+                            <tr><td><strong class="accent-green">21 – 35</strong></td><td>31 – 45</td><td><strong>1</strong> Cal. Day</td></tr>
+                            <tr><td><strong class="accent-green">36 – 50</strong></td><td>46 – 60</td><td><strong>2</strong> Cal. Days</td></tr>
+                            <tr><td><strong class="accent-green">51 – 65</strong></td><td>61 – 75</td><td><strong>3</strong> Cal. Days</td></tr>
+                            <tr><td><strong class="accent-green">66+</strong></td><td>76+</td><td><strong>4</strong> Cal. Days</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="font-size:8.4px; color:#334155; margin-bottom:4px; line-height:1.2;">
+                    <strong>Consecutive &amp; Multi-Game Rules (Reg VI(b)/(k)):</strong> <u>Never</u> pitch <strong>3 consecutive calendar days</strong>! <strong>12U &amp; 50/70:</strong> Max <strong>1 game/day</strong>. <strong>Jr/Sr:</strong> 2nd game OK only if &le;30p in Game 1 <em>(12yo in Jr = 1 game max)</em>.
+                </div>
+            </div>
+
+            <section class="reg-box">
+                <h4>Regulation VI Pitcher / Catcher Eligibility (All 3 Crossovers)</h4>
+                <div class="reg-grid">
+                    <div class="reg-cell">
+                        <strong>P &rarr; C:</strong><br><strong class="accent-red">41+ Pitches</strong> = No Catch <em>(40 mid-AB OK)</em>.
+                    </div>
+                    <div class="reg-cell">
+                        <strong>C &rarr; P:</strong><br><strong class="accent-red">4+ Innings</strong> <em>(1 pitch in 4th!)</em> = No Pitch.
+                    </div>
+                    <div class="reg-cell">
+                        <strong>C &rarr; P &rarr; C:</strong><br>&le;3 inn C + <strong class="accent-red">21+p</strong> <em>(31+ 15–16u)</em> = No C!
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- PANEL 3: Bottom Left — GameChanger Workflow & Position Legend -->
+        <div class="panel panel-3">
+            <div>
+                <h3 class="sec-title"><span>GameChanger &amp; Half-Inning Verification</span><span>Zero Discrepancies</span></h3>
+                <ul class="bullet-list">
+                    <li>
+                        <strong>Pre-Game CBO Setup:</strong> Set Lineup to <strong>"Bat All Players"</strong>, remove absent kids <em>before</em> Pitch 1, verify starting Pitchers &amp; Catchers, and keep a <strong>paper pitch/catcher tally backup</strong> (phones overheat!).
+                    </li>
+                    <li>
+                        <strong>Mandatory Half-Inning Cross-Check:</strong> At the 3rd out of <strong>every half-inning</strong>, verbally confirm with opposing book &amp; Plate Umpire: (1) Pitcher's pitch total, (2) Did Catcher receive &ge;1 pitch this inning, &amp; (3) Score. <em>(Home Official Book governs ties!).</em>
+                    </li>
+                    <li>
+                        <strong class="accent-red">CRITICAL — Log Last-Batter Threshold Reverts!</strong> GameChanger Box Score only displays <em>Total Pitches</em> (e.g., <code>68</code>), hiding that the pitcher started their last batter at <code>63</code> (3-day rest instead of 4!). Always type <strong><code>Started Last Batter at Pitch #__</code></strong> in GC Game Notes!
+                    </li>
+                    <li>
+                        <strong>Position Swaps &amp; "Undo":</strong> Under CBO, use <strong>Fielding Position Swap</strong> (never Offensive Sub) to log P &amp; C changes immediately. On entry typos, tap <strong>Undo</strong> right away rather than guessing later.
+                    </li>
+                </ul>
+            </div>
+
+            <section class="pos-legend">
+                <div style="font-size:8.4px; font-weight:800; text-transform:uppercase; color:#0f172a; margin-bottom:2px;">Official Fielding Position Numbers (1–9)</div>
+                <strong>1:</strong> Pitcher | <strong>2:</strong> Catcher | <strong>3:</strong> 1st Base | <strong>4:</strong> 2nd Base | <strong>5:</strong> 3rd Base | <strong>6:</strong> Shortstop | <strong>7:</strong> Left Field | <strong>8:</strong> Center Field | <strong>9:</strong> Right Field
+            </section>
+        </div>
+
+        <!-- PANEL 4: Bottom Right — Umpire Interaction & Conduct -->
+        <div class="panel panel-4">
+            <div>
+                <h3 class="sec-title"><span>Umpire Interaction &amp; Dugout Conduct</span><span>Lead by Example</span></h3>
+                <div class="official-banner" style="margin-bottom:6px;">
+                    <strong>THE GOLDEN RULE (LLI Rule 9.02):</strong> Only the <strong><u>Head Coach</u></strong> may approach an umpire after requesting and receiving <strong>"Time"</strong>. Assistants, scorekeepers, &amp; parents never question officials!
+                </div>
+
+                <div class="conduct-item">
+                    <strong>Judgment Calls Are Final:</strong> Balls/Strikes, Safe/Out, and Fair/Foul are NOT arguable. Arguing judgment triggers an immediate formal warning.
+                </div>
+                <div class="conduct-item">
+                    <strong>Calm Rule Clarifications:</strong> Request <em>"Time"</em>, walk out alone, and ask respectfully how a rule applied. Speak up <em>before</em> an ineligible pitcher throws to protect player arms!
+                </div>
+                <div class="conduct-item">
+                    <strong>Dugout &amp; Equipment Safety:</strong> Head Coach owns team conduct. Enforce <strong>NO on-deck batters (12U Rule 1.08)</strong> and <strong>dangling throat guards + cups on catchers (Rule 1.17)</strong>.
+                </div>
+                <div class="conduct-item red" style="margin-bottom:0;">
+                    <strong class="accent-red">CHIRPING &amp; DELIVERY NOISE (Rule 4.06):</strong> Zero tolerance for shouting (e.g., <em>"SWING!"</em>) or rhythmic chanting timed to the pitcher's delivery: <strong>"Time! No pitch!" + 1 Team Warning &rarr; Ejection.</strong>
+                </div>
+            </div>
+
+            <div class="footer-strip">
+                <span id="customFooterText"><strong>Set the Standard:</strong> Youth baseball thrives when adults model composure.</span>
+                <span style="opacity:0.75; font-family:monospace;">v3.2 | Offline 4-Fold</span>
+            </div>
+        </div>
     </div>
 
+    <script>
+        try {
+            const raw = localStorage.getItem('uic_config_v2');
+            if (raw) {
+                const cfg = JSON.parse(raw);
+                if (cfg.league_name) {
+                    document.getElementById('leagueBadge').textContent = cfg.league_name + ' • Official Scorebooth Guide';
+                    document.getElementById('customFooterText').textContent = cfg.league_name + ' — Protect Every Arm, Respect Every Official.';
+                }
+                if (cfg.time_limit) {
+                    document.getElementById('timeLimitSpan').textContent = cfg.time_limit;
+                }
+            }
+        } catch (_) {}
+    </script>
 </body>
 </html>
